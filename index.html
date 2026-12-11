@@ -31,10 +31,10 @@ canvas{display:block;touch-action:none}
 #waf{position:fixed;right:14px;bottom:76px;width:54px;height:54px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 4px 14px #0004;z-index:3;cursor:pointer;border:0}
 #joy{position:fixed;left:24px;bottom:96px;width:120px;height:120px;border-radius:50%;background:#ffffff55;border:2px solid #fff9;z-index:4;display:none;touch-action:none}
 #knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#fffd;box-shadow:0 2px 6px #0003}
-.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:6px}.tabs::-webkit-scrollbar{display:none}
 .tabs button{flex:none;border:0;border-radius:18px;padding:7px 12px;background:#f1f2f4;font-size:13px;cursor:pointer}.tabs button.on{background:#2f6fde;color:#fff}
-.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(30px,1fr));gap:6px;margin-top:8px;max-height:112px;overflow:auto}
-.pal button{aspect-ratio:1;border-radius:50%;border:2px solid #0001;cursor:pointer;padding:0;min-height:30px}.pal button.on{outline:3px solid #2f6fde;outline-offset:1px}
+.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(28px,1fr));gap:6px;margin-top:8px}
+.pal button{aspect-ratio:1;border-radius:50%;border:2px solid #0001;cursor:pointer;padding:0;min-height:26px}.pal button.on{outline:3px solid #2f6fde;outline-offset:1px}
 .pick{display:inline-flex;align-items:center;gap:6px;background:#f1f2f4;border-radius:10px;padding:4px 10px;font-size:13px;cursor:pointer}.pick input{width:34px;height:28px;border:0;padding:0;background:none}
 .sm{border:0;border-radius:10px;padding:8px 10px;background:#f1f2f4;font-size:13px;cursor:pointer}.sm.on{background:#2f6fde;color:#fff}
 #mtype .sw{margin-top:4px}
@@ -46,7 +46,7 @@ canvas{display:block;touch-action:none}
 <body>
 <div id="brand"><div id="logo">LOGO</div><div><div id="bname"></div><div id="btag"></div></div></div>
 <nav id="ui"><button id="persp">🏠 الشقة</button><button id="top">⬆ من فوق</button><button id="b2">🛏 أوضة 2</button><button id="walk">🚶 اتمشى جوه</button><button id="tour">▶ جولة</button><button id="meas">📏 قياس</button><button id="matb">🎨 خامات</button><button id="cut" class="on">✂ حيطان مقصوصة</button><button id="lab" class="on">🏷 الأسماء</button><button id="night">🌙 ليل</button></nav>
-<div class="panel" id="mpanel" style="width:min(94vw,460px)">
+<div class="panel" id="mpanel" style="width:min(94vw,560px);max-height:calc(100vh - 160px);overflow-y:auto;box-sizing:border-box">
 <div class="tabs" id="mtabs"></div>
 <div id="mtype"></div>
 <div class="pal" id="mpal"></div>
