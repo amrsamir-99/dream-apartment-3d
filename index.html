@@ -38,6 +38,10 @@ canvas{display:block;touch-action:none}
 .pick{display:inline-flex;align-items:center;gap:6px;background:#f1f2f4;border-radius:10px;padding:4px 10px;font-size:13px;cursor:pointer}.pick input{width:34px;height:28px;border:0;padding:0;background:none}
 .sm{border:0;border-radius:10px;padding:8px 10px;background:#f1f2f4;font-size:13px;cursor:pointer}.sm.on{background:#2f6fde;color:#fff}
 #mtype .sw{margin-top:4px}
+.panel.dock{left:12px;top:72px;bottom:auto;transform:none;width:min(390px,42vw)!important;max-height:calc(100vh - 150px)}
+.phead{display:flex;align-items:center;gap:8px;cursor:grab;margin:-4px -4px 8px;padding:2px 4px 6px;border-bottom:1px solid #eee;user-select:none;touch-action:none;font-size:13px;color:#444;font-weight:600}
+.phead .grip{color:#aaa;letter-spacing:-2px}.phead .sp{flex:1}.phead button{border:0;background:#f1f2f4;border-radius:8px;min-width:32px;height:30px;cursor:pointer;font-size:14px}
+.panel.min>:not(.phead){display:none!important}.panel.min .phead{border:0;margin-bottom:-4px}
 #hint{position:fixed;top:64px;right:12px;color:#556;font-size:12px;max-width:60vw}
 #cap{bottom:80px!important}
 </style>
@@ -313,7 +317,7 @@ $('about').onclick=e=>{if(e.target.id==='about')$('about').style.display='none';
 // ---- modes ----
 let mode='orbit';const modeBtns={walk:'walk',meas:'meas',matb:'mat'};
 function setMode(m){if(mode==='walk'&&m!=='walk')exitWalk();mode=m;for(const [id,v] of Object.entries(modeBtns))$(id).classList.toggle('on',mode===v);
- $('qpanel').style.display=mode==='meas'?'block':'none';$('mpanel').style.display=mode==='mat'?'block':'none';if(mode!=='meas')clearTape();if(mode!=='mat'){single=false;selMeshes=null;$('mone').classList.remove('on');$('msel').textContent='';}if(mode==='walk')enterWalk();}
+ $('qpanel').style.display=mode==='meas'?'block':'none';$('mpanel').style.display=mode==='mat'?'block':'none';if(mode!=='meas')clearTape();if(mode!=='mat'){single=false;selMeshes=null;$('mone').classList.remove('on');$('msel').textContent='';}if(mode==='walk')enterWalk();viewOff();}
 $('walk').onclick=()=>setMode(mode==='walk'?'orbit':'walk');$('meas').onclick=()=>setMode(mode==='meas'?'orbit':'meas');$('matb').onclick=()=>setMode(mode==='mat'?'orbit':'mat');
 $('mclose').onclick=()=>setMode('orbit');
 // ---- materials & colour palette ----
@@ -428,6 +432,22 @@ function walkStep(dt){const K=wk.keys;let f=(K['w']||K['arrowup']?1:0)-(K['s']||
  if(free(nx,wk.z))wk.x=nx;if(free(wk.x,nz))wk.z=nz;
  camera.position.set(wk.x-cx,1.6,wk.z-cz);camera.rotation.order='YXZ';camera.rotation.set(wk.pitch,wk.yaw,0);}
 
+
+// ---- movable / dockable panels ----
+const isDesk=()=>innerWidth>760;
+function setupPanel(id,title){const p=$(id);const h=document.createElement('div');h.className='phead';
+ h.innerHTML='<span class="grip">⋮⋮</span><span>'+title+'</span><span class="sp"></span><button class="pmin" title="صغّر">–</button><button class="pdock" title="رجّعها مكانها">⇱</button>';p.prepend(h);
+ if(isDesk())p.classList.add('dock');
+ h.querySelector('.pmin').onclick=e=>{e.stopPropagation();p.classList.toggle('min');h.querySelector('.pmin').textContent=p.classList.contains('min')?'+':'–';viewOff();};
+ h.querySelector('.pdock').onclick=e=>{e.stopPropagation();p.style.left=p.style.top=p.style.bottom=p.style.transform='';p.classList.toggle('dock',isDesk());viewOff();};
+ let d=null;h.addEventListener('pointerdown',e=>{if(e.target.tagName==='BUTTON')return;const r=p.getBoundingClientRect();d={dx:e.clientX-r.left,dy:e.clientY-r.top};h.setPointerCapture(e.pointerId);h.style.cursor='grabbing';});
+ h.addEventListener('pointermove',e=>{if(!d)return;p.classList.remove('dock');const x=Math.max(0,Math.min(innerWidth-60,e.clientX-d.dx)),y=Math.max(0,Math.min(innerHeight-40,e.clientY-d.dy));
+  p.style.left=x+'px';p.style.top=y+'px';p.style.bottom='auto';p.style.transform='none';viewOff();});
+ const up=()=>{d=null;h.style.cursor='grab';};h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up);}
+setupPanel('mpanel','الألوان والخامات');setupPanel('qpanel','القياس');
+// keep the apartment centred in the free space next to a docked panel
+function viewOff(){let pw=0;for(const id of ['mpanel','qpanel']){const p=$(id);if(p.style.display==='block'&&p.classList.contains('dock')&&!p.classList.contains('min'))pw=Math.max(pw,p.offsetWidth+24);}
+ if(pw&&isDesk())camera.setViewOffset(innerWidth,innerHeight,-pw/2,0,innerWidth,innerHeight);else camera.clearViewOffset();}
 // ---- day / night ----
 const lampM=mat('#f8f0dc',{emissive:'#fff1cc',emissiveIntensity:.4});
 const roomLights=[];for(const l of S.labels){const p=new THREE.PointLight(0xffb870,0,4.5,2);p.position.set(l.p[0],2.45,l.p[1]);root.add(p);roomLights.push(p);}
@@ -442,7 +462,7 @@ function dayNight(dt){const goal=night?1:0;if(Math.abs(dn-goal)<.001&&dn===goal)
  const ei=L(1,.12);scene.traverse(o=>{if(o.isMesh)[].concat(o.material).forEach(m=>{if('envMapIntensity' in m)m.envMapIntensity=ei;});});lampM.emissiveIntensity=L(DAY.lamp,NIGHT.lamp);B2M.glow.color.copy(DAY.glow).lerp(NIGHT.glow,k);
  C.glass.color.copy(DAY.glass).lerp(NIGHT.glass,k);roomLights.forEach(p=>p.intensity=L(DAY.pl,NIGHT.pl));renderer.toneMappingExposure=L(DAY.exp,NIGHT.exp);
  $('hint').style.color=k>.5?'#ccd':'#556';}
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);viewOff();});
 renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05);tourStep(dt);dayNight(dt);if(mode==='walk')walkStep(dt);else controls.update();renderer.render(scene,camera);});
 </script>
 </body>
