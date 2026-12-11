@@ -38,7 +38,7 @@ canvas{display:block;touch-action:none}
 </head>
 <body>
 <div id="brand"><div id="logo">LOGO</div><div><div id="bname"></div><div id="btag"></div></div></div>
-<nav id="ui"><button id="persp">🏠 الشقة</button><button id="top">⬆ من فوق</button><button id="b2">🛏 أوضة 2</button><button id="walk">🚶 اتمشى جوه</button><button id="tour">▶ جولة</button><button id="meas">📏 قياس</button><button id="matb">🎨 خامات</button><button id="cut" class="on">✂ حيطان مقصوصة</button><button id="lab" class="on">🏷 الأسماء</button></nav>
+<nav id="ui"><button id="persp">🏠 الشقة</button><button id="top">⬆ من فوق</button><button id="b2">🛏 أوضة 2</button><button id="walk">🚶 اتمشى جوه</button><button id="tour">▶ جولة</button><button id="meas">📏 قياس</button><button id="matb">🎨 خامات</button><button id="cut" class="on">✂ حيطان مقصوصة</button><button id="lab" class="on">🏷 الأسماء</button><button id="night">🌙 ليل</button></nav>
 <div class="panel" id="mpanel"><h4>الأرضية</h4><div class="sw" id="swF"></div><h4>لون الحيطان</h4><div class="sw" id="swW"></div><h4>قماش الكنب</h4><div class="sw" id="swS"></div>
 <div style="margin-top:10px;display:flex;gap:8px"><button id="ba" style="flex:1;border:0;border-radius:10px;padding:9px;background:#222;color:#fff;font-size:14px">قبل / بعد</button><button id="mclose" style="border:0;border-radius:10px;padding:9px 14px;background:#eee">تم</button></div></div>
 <div class="panel" id="qpanel"><div class="sw"><button id="qdim" class="on">أبعاد قطعة (دوس عليها)</button><button id="qtape">شريط قياس (نقطتين)</button><button id="qclear">مسح</button></div></div>
@@ -76,7 +76,7 @@ function persp(){camera.position.set(-7,11,12.5);controls.target.set(0,0,0);}
 function top(){camera.position.set(0,24,0.01);controls.target.set(0,0,0);}
 persp();
 const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture;scene.environmentIntensity=0.55;
-scene.add(new THREE.HemisphereLight(0xffffff,0xb8a890,0.7));
+const hemi=new THREE.HemisphereLight(0xffffff,0xb8a890,0.7);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff4e6,2.2);sun.position.set(-8,18,6);sun.castShadow=true;sun.shadow.bias=-0.0004;
 sun.shadow.mapSize.set(4096,4096);Object.assign(sun.shadow.camera,{left:-11,right:11,top:11,bottom:-11});scene.add(sun);
 const M={};const mat=(c,o={})=>{const k=c+JSON.stringify(o);return M[k]||(M[k]=new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.8},o)));};
@@ -197,7 +197,7 @@ const SC2={throwm:10,hound:9,curtain:8,rug:1.5};
 // bedroom 2 (detailed model from the design file)
 let b2Root=null;const msg=document.getElementById('load');
 const gl=new GLTFLoader();const onB2=g=>{const s=g.scene;s.position.set(S.b2.x,0,S.b2.z);
- styleB2(s);clipAll(s);s.traverse(o=>{if(o.isMesh)o.userData.b2=true;});b2Root=s;s.traverse(o=>{if(o.isMesh){o.castShadow=o.material!==B2M.glow&&o.material!==B2M.sheer;o.receiveShadow=true;}});root.add(s);msg.remove();};
+ styleB2(s);clipAll(s);s.traverse(o=>{if(o.isMesh)o.userData.b2=true;});b2Root=s;dn=night?.99:.01;s.traverse(o=>{if(o.isMesh){o.castShadow=o.material!==B2M.glow&&o.material!==B2M.sheer;o.receiveShadow=true;}});root.add(s);msg.remove();};
 const prog=e=>{if(e.total)msg.textContent='تحميل أوضة 2… '+Math.round(e.loaded/e.total*100)+'%';};
 msg.textContent='تحميل أوضة 2…';
 import('./bedroom2_model.js').then(m=>{const s=atob(m.default);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
@@ -374,8 +374,23 @@ function walkStep(dt){const K=wk.keys;let f=(K['w']||K['arrowup']?1:0)-(K['s']||
  const sp=1.4*dt,fx=-Math.sin(wk.yaw),fz=-Math.cos(wk.yaw),rx=-fz,rz=fx;const nx=wk.x+(fx*f+rx*s)*sp,nz=wk.z+(fz*f+rz*s)*sp;
  if(free(nx,wk.z))wk.x=nx;if(free(wk.x,nz))wk.z=nz;
  camera.position.set(wk.x-cx,1.6,wk.z-cz);camera.rotation.order='YXZ';camera.rotation.set(wk.pitch,wk.yaw,0);}
+
+// ---- day / night ----
+const lampM=mat('#f8f0dc',{emissive:'#fff1cc',emissiveIntensity:.4});
+const roomLights=[];for(const l of S.labels){const p=new THREE.PointLight(0xffb870,0,4.5,2);p.position.set(l.p[0],2.45,l.p[1]);root.add(p);roomLights.push(p);}
+{const p=new THREE.PointLight(0xffc080,0,4.5,2);p.position.set(S.b2.x+2.15,2.3,S.b2.z-1.75);root.add(p);roomLights.push(p);}
+const DAY={bg:new THREE.Color('#eef0f3'),sun:2.2,sunC:new THREE.Color('#fff4e6'),hemi:.7,env:.55,lamp:.4,glow:new THREE.Color('#e8d6bb'),pl:0,glass:new THREE.Color('#a9d6f5'),exp:1.0};
+const NIGHT={bg:new THREE.Color('#0d1220'),sun:.25,sunC:new THREE.Color('#8fa6d6'),hemi:.06,env:.07,lamp:3,glow:new THREE.Color('#ffcf8a'),pl:2.4,glass:new THREE.Color('#1c2740'),exp:1.05};
+let night=false,dn=0;
+$('night').onclick=()=>{night=!night;$('night').textContent=night?'☀ نهار':'🌙 ليل';$('night').classList.toggle('on',night);};
+const tmpC=new THREE.Color();
+function dayNight(dt){const goal=night?1:0;if(Math.abs(dn-goal)<.001&&dn===goal)return;dn+=Math.sign(goal-dn)*Math.min(Math.abs(goal-dn),dt*1.2);const k=dn,L=(a,b)=>a+(b-a)*k;
+ scene.background.copy(DAY.bg).lerp(NIGHT.bg,k);sun.intensity=L(DAY.sun,NIGHT.sun);sun.color.copy(DAY.sunC).lerp(NIGHT.sunC,k);hemi.intensity=L(DAY.hemi,NIGHT.hemi);
+ const ei=L(1,.12);scene.traverse(o=>{if(o.isMesh)[].concat(o.material).forEach(m=>{if('envMapIntensity' in m)m.envMapIntensity=ei;});});lampM.emissiveIntensity=L(DAY.lamp,NIGHT.lamp);B2M.glow.color.copy(DAY.glow).lerp(NIGHT.glow,k);
+ C.glass.color.copy(DAY.glass).lerp(NIGHT.glass,k);roomLights.forEach(p=>p.intensity=L(DAY.pl,NIGHT.pl));renderer.toneMappingExposure=L(DAY.exp,NIGHT.exp);
+ $('hint').style.color=k>.5?'#ccd':'#556';}
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
-renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05);tourStep(dt);if(mode==='walk')walkStep(dt);else controls.update();renderer.render(scene,camera);});
+renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05);tourStep(dt);dayNight(dt);if(mode==='walk')walkStep(dt);else controls.update();renderer.render(scene,camera);});
 </script>
 </body>
 </html>
