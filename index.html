@@ -1353,14 +1353,17 @@ function libRowsHTML(edit){if(!LIBS.length)return '';const m=new Map();LIBS.forE
 const NARR=["أَهْلًا بِيك. احنا دِلْوَقْتِي في مرحلة المباني، بِنِبْنِي الحيطان بالطُّوب الأحمر، ونحدد أماكن الأبواب والشَّبابِيك.", "دِلْوَقْتِي بدأنا تأسيس الكهرباء. الخراطيم بتمشي في الأرضية وجوه الحيطان، وكل بريزة ومفتاح ليها نزلة لحد اللوحة. ومفيش ولا خط ماشي في السقف.", "دِلْوَقْتِي حطينا تأسيس السباكة. مَواسِير المية السخنة والباردة، والصرف بميول لحد الصَّفَّايات.", "دي مرحلة تأسيس التكييف. النحاس والصرف بينزلوا في الحيطة، ويمشوا في الأرضية لحد الوحدة الخارجية.", "دِلْوَقْتِي عَمَلْنا المحارة. الحيطان بَقِت مستوية وجاهزة للدهان.", "دِلْوَقْتِي بنعزل الحمامات والمطبخ ضد المية، علشان مفيش أي تسريب بعد كده.", "دي مرحلة الأرضيات والسيراميك. ركبنا الأرضيات في الأوض، والسيراميك في الحمامات والمطبخ.", "دِلْوَقْتِي ركبنا الجبس بورد في السقف، مع الإضاءة المخفية.", "وبعد كده ركبنا الأبواب والشبابيك.", "دي مرحلة الدهانات. الحيطان أخدت اللون النهائي.", "دِلْوَقْتِي ركبنا الأدوات الصحية، والبرايز والمفاتيح، ووحدات الإضاءة.", "وكمان ركبنا المطبخ والدواليب.", "وأخيرًا الفرش والتسليم. الشقة جاهزة تستلمها على المفتاح. Nexus Innovations، معاك من الطُّوب الأحمر لحد التسليم."].map(t=>t.replace(/[ً-ْ]/g,''));
 const NV={on:false,i:-1,t:0,dur:0,rec:null,ac:null,dest:null,buf:[],src:null,comp:null,cx:null,voice:true,mus:'calm',mbuf:{},msrc:null,mg:null};
 const NCAP=document.createElement('div');NCAP.id='ncap';document.body.appendChild(NCAP);
-async function narrLoad(){if(!NV.ac)NV.ac=new (window.AudioContext||window.webkitAudioContext)();if(NV.ac.state==='suspended')await NV.ac.resume();
- if(NV.mus&&!NV.mbuf[NV.mus]){try{NV.mbuf[NV.mus]=await fetch('audio/music_'+NV.mus+'.mp3').then(r=>r.arrayBuffer()).then(b=>NV.ac.decodeAudioData(b));}catch(e){}}
- if(NV.buf.length===NARR.length)return;NV.buf=await Promise.all(NARR.map((_,i)=>fetch('audio/f2_s'+String(i).padStart(2,'0')+'.mp3').then(r=>r.arrayBuffer()).then(b=>NV.ac.decodeAudioData(b)).catch(()=>null)));}
+const NTO=(pr,ms)=>Promise.race([pr,new Promise(r=>setTimeout(()=>r(null),ms))]);
+function narrAud(u){return fetch(u).then(r=>r.ok?r.arrayBuffer():null).then(b=>b?new Promise(res=>{try{const q=NV.ac.decodeAudioData(b,res,()=>res(null));if(q&&q.catch)q.catch(()=>res(null));}catch(e){res(null);}}):null).catch(()=>null);}
+async function narrLoad(){try{if(!NV.ac)NV.ac=new (window.AudioContext||window.webkitAudioContext)();if(NV.ac.state==='suspended')await NTO(NV.ac.resume(),1500);}catch(e){return;}
+ const jobs=[];if(NV.mus&&!NV.mbuf[NV.mus]){const m=NV.mus;jobs.push(narrAud('audio/music_'+m+'.mp3').then(x=>{if(x){NV.mbuf[m]=x;if(NV.on&&!NV.msrc&&NV.mus===m)narrMusic();}}));}
+ if(NV.voice)NARR.forEach((_,i)=>{if(!NV.buf[i])jobs.push(narrAud('audio/f2_s'+String(i).padStart(2,'0')+'.mp3').then(x=>{if(x)NV.buf[i]=x;}));});
+ await NTO(Promise.all(jobs),4000);}
 function narrTitle(i){const s=STAGES[i];return s.ic+' المرحلة '+(i+1)+' من '+STAGES.length+': '+s.t;}
 function narrStage(i){NV.i=i;NV.t=0;setStage(i,true);setCut(!FULLH.includes(i));const b=NV.buf[i];NV.dur=Math.max(5,(b&&NV.voice?b.duration:NARR[i].length/11)+1.6);
  if(NV.src){try{NV.src.stop();}catch(e){}NV.src=null;}if(b&&NV.voice){const s=NV.ac.createBufferSource();s.buffer=b;s.connect(NV.ac.destination);if(NV.dest)s.connect(NV.dest);const t0=NV.ac.currentTime;s.start(t0+.3);NV.src=s;if(NV.mg){NV.mg.gain.cancelScheduledValues(t0);NV.mg.gain.setTargetAtTime(MUSD,t0,.12);NV.mg.gain.setTargetAtTime(MUSV,t0+.4+b.duration,.5);}}
  NCAP.innerHTML='<b>'+narrTitle(i)+'</b><span>'+NARR[i]+'</span>';NCAP.style.display='block';}
-async function narrStart(record){if(NV.on)return narrStop();if(NV.voice||NV.mus){showInfo('بيجهز الشرح والموسيقى...',0);try{await narrLoad();}catch(e){}info.style.display='none';}
+async function narrStart(record){if(NV.on)return narrStop();if(NV.voice||NV.mus){showInfo('بيجهز الشرح والموسيقى...',0);try{await NTO(narrLoad(),5000);}catch(e){}info.style.display='none';}
  if(EDIT.on)editOn(false);if(FURN.on)furnOn(false);if(document.body.classList.contains('stg'))stagesOn(false);if(mode==='walk')setMode('orbit');if(touring)stopTour();PRES.play=null;fly=null;
  persp();controls.enabled=false;document.body.classList.add('clean');viewOff();NV.on=true;
  if(record){if(!window.MediaRecorder||!renderer.domElement.captureStream){showInfo('المتصفح ده مش بيدعم تسجيل الفيديو، جرب كروم',3000);return narrStop();}
@@ -1369,9 +1372,10 @@ async function narrStart(record){if(NV.on)return narrStop();if(NV.voice||NV.mus)
   const mt=['video/mp4;codecs=avc1,mp4a.40.2','video/mp4;codecs=avc1,opus','video/webm;codecs=vp9,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'';const r=new MediaRecorder(st,mt?{mimeType:mt,videoBitsPerSecond:8e6}:{});const ch=[];
   r.ondataavailable=e=>e.data.size&&ch.push(e.data);r.onstop=()=>{const b=new Blob(ch,{type:r.mimeType||'video/webm'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='nexus-finishing-stages.'+((r.mimeType||'').includes('mp4')?'mp4':'webm');a.click();showInfo('الفيديو اتحفظ في التنزيلات',3500);};
   NV.rec=r;r.start(500);}
- if(NV.mus&&NV.ac&&NV.mbuf[NV.mus]){const g=NV.ac.createGain();g.gain.value=0;g.gain.setTargetAtTime(MUSV,NV.ac.currentTime,.6);g.connect(NV.ac.destination);if(NV.dest)g.connect(NV.dest);const m=NV.ac.createBufferSource();m.buffer=NV.mbuf[NV.mus];m.loop=true;m.connect(g);m.start();NV.msrc=m;NV.mg=g;}
+ narrMusic();
  narrStage(0);if(PRES.on)presUI();}
 const MUSV=1,MUSD=.3;
+function narrMusic(){if(NV.mus&&NV.ac&&NV.mbuf[NV.mus]){const g=NV.ac.createGain();g.gain.value=0;g.gain.setTargetAtTime(MUSV,NV.ac.currentTime,.6);g.connect(NV.ac.destination);if(NV.dest)g.connect(NV.dest);const m=NV.ac.createBufferSource();m.buffer=NV.mbuf[NV.mus];m.loop=true;m.connect(g);m.start();NV.msrc=m;NV.mg=g;}}
 function narrStop(){if(!NV.on)return;NV.on=false;if(NV.tour){NV.tour=false;cap.style.visibility='';controls.enabled=true;}if(NV.mg){const g=NV.mg,m=NV.msrc,t=NV.ac.currentTime;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.15);setTimeout(()=>{try{m.stop();}catch(e){}g.disconnect();},900);NV.mg=null;NV.msrc=null;}if(NV.src){try{NV.src.stop();}catch(e){}NV.src=null;}if(NV.rec){const r=NV.rec;NV.rec=null;setTimeout(()=>{try{r.stop();}catch(e){}},800);}NV.dest=null;NV.comp=null;
  NCAP.style.display='none';controls.enabled=true;document.body.classList.remove('clean');viewOff();setStage(STG_FINAL,false);setCut(true);if(PRES.on)presUI();}
 function narrStep(dt){if(!NV.on)return;NV.t+=dt;if(NV.tour){lifeStep(dt);return;}const off=camera.position.clone().sub(controls.target);off.applyAxisAngle(V3(0,1,0),dt*.07);camera.position.copy(controls.target).add(off);camera.lookAt(controls.target);
