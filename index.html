@@ -101,8 +101,17 @@ body.stg #waf{bottom:128px}body.stg #hint{display:none}
 body.clean #uncl{display:block}body.clean #ui,body.clean .panel,body.clean #sbar,body.clean #waf,body.clean #hint,body.clean #info,body.clean #cap,body.clean #brand,body.clean nav{display:none!important}
 #ctx{position:fixed;z-index:6;display:none;gap:4px;align-items:center;flex-wrap:wrap;max-width:min(94vw,520px);background:#0f1424f2;color:#fff;border-radius:14px;padding:6px 8px;box-shadow:0 6px 20px #0005;font-size:13px}
 #ctx b{margin-inline-end:4px;color:#c8a24a}#ctx button{border:0;border-radius:10px;padding:7px 10px;background:#262d42;color:#fff;font-size:13px;cursor:pointer}#ctx button:hover{background:#3a4867}#ctx button.x{background:transparent;color:#aab3c8}
-#ncap{display:none;position:fixed;left:0;right:0;bottom:0;z-index:19;background:#0f1424d9;color:#fff;padding:14px 22px 18px;border-top:4px solid #c8a24a;font-size:19px;line-height:1.6;text-align:right}
-#ncap b{display:block;color:#c8a24a;font-size:21px;margin-bottom:2px}
+#ncap{display:none;position:fixed;left:0;right:0;bottom:8.5vh;z-index:19;background:linear-gradient(#05060c00,#05060cb8 45%,#05060ce6);color:#fff;padding:40px 40px 18px;font-size:19px;line-height:1.6;text-align:right;font-weight:500}
+#ncap b{display:block;color:#d4b062;font-size:16px;font-weight:600;letter-spacing:.5px;margin-bottom:4px}
+body.narr::before,body.narr::after{content:"";position:fixed;left:0;right:0;height:8.5vh;background:#000;z-index:18;pointer-events:none}
+body.narr::before{top:0;border-bottom:1px solid #d4b06299}body.narr::after{bottom:0;border-top:1px solid #d4b06299}
+#nlux{display:none;position:fixed;inset:8.5vh 0;z-index:19;background:radial-gradient(ellipse at center,#080a12a0,#04050ae8);color:#fff;text-align:center;flex-direction:column;align-items:center;justify-content:center;animation:nlf 1.2s ease}
+#nlux.on{display:flex}@keyframes nlf{from{opacity:0}to{opacity:1}}
+#nlux img{width:120px;height:120px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #0b0d14,0 0 0 4px #d4b062}
+#nlux h1{font-weight:300;letter-spacing:.35em;font-size:34px;margin:18px 0 6px;text-transform:uppercase;direction:ltr}
+#nlux i{display:block;width:170px;height:1.5px;background:#d4b062;margin:4px 0 14px}
+#nlux small{color:#d4b062;font-size:17px;letter-spacing:.1em;direction:ltr}#nlux p{font-size:22px;max-width:70%;margin:10px 0 18px;color:#f3efe6;line-height:1.7}
+#nlux .ct{display:flex;gap:30px;font-size:21px;direction:ltr}#nlux b{margin-top:22px;background:#d4b062;color:#0b0d14;padding:12px 34px;font-size:22px}
 </style>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
 </head>
@@ -1001,7 +1010,7 @@ function setTool(t){EDIT.tool=t;EDIT.p1=null;EDIT.sel=null;markG.clear();showSel
 function editOn(on){EDIT.on=on;capG.visible=on;$('edit').classList.toggle('on',on);$('epanel').style.display=on?'block':'none';
  if(on){if(mode!=='orbit')setMode('orbit');if(touring)stopTour();top();setCut(true);edUI();showInfo(HINT[EDIT.tool],3500);}else{EDIT.sel=null;EDIT.p1=null;markG.clear();showSel();setStage(stage,false);}viewOff();}
 $('edit').onclick=()=>editOn(!EDIT.on);
-$('etools').onclick=e=>{const b=e.target.closest('button');if(b)setTool(b.dataset.t);};
+$('etools').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;if(t===EDIT.tool&&t!=='sel'){EDIT.penFor=null;setTool('sel');showInfo('رجعت لوضع الاختيار',1500);}else setTool(t);};
 const markG=new THREE.Group();root.add(markG);
 const local=p=>root.worldToLocal(p.clone());
 function edHits(e){const r=renderer.domElement.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,camera);
@@ -1206,7 +1215,7 @@ addEventListener('pointerup',()=>{if(!DRG)return;const d=DRG;DRG=null;controls.e
  if(d.k==='end'||d.k==='wall'){clampOps(d.w);d.J.forEach(x=>clampOps(x[0]));}if(d.k==='item'&&d.o.userData.lib){d.o.userData.lib.x=d.o.position.x;d.o.userData.lib.z=d.o.position.z;}
  rebuildAll();if(FURN.on)furnProps();info.style.display='none';});
 addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement&&document.activeElement.tagName))return;
- if(EDIT.on&&e.key==='Escape'){if(EDIT.p1)endDraw();else{EDIT.sel=null;showSel();}}
+ if(EDIT.on&&e.key==='Escape'){if(EDIT.p1)endDraw();else if(EDIT.tool!=='sel'){EDIT.penFor=null;setTool('sel');}else{EDIT.sel=null;showSel();}}
  if(FURN.on){if(e.key==='Escape'){FURN.place=null;furnGhostClear();FURN.sel=null;furnProps();}if(FURN.sel&&(e.key==='Delete'||e.key==='Backspace'))furnDel();if(FURN.sel&&(e.key==='r'||e.key==='R'||e.key==='ر'))furnRot(e.shiftKey?-15:15);}});
 
 // ================= FURNITURE LIBRARY (مكتبة الفرش) =================
@@ -1350,18 +1359,24 @@ function libRowsHTML(edit){if(!LIBS.length)return '';const m=new Map();LIBS.forE
  m.forEach(r=>{const nm=CATK[r.s.k][3]+' ('+cmL(r.s.w)+'×'+cmL(r.s.d)+')';h+=edit?'<tr><td>'+nm+'</td><td>'+r.n+' قطعة</td><td><input data-lp="'+r.i+'" type="number" value="'+r.pr+'"></td><td>'+fmt(r.pr*r.n)+'</td></tr>':'<tr><td>'+nm+'</td><td>من المكتبة</td><td>'+r.n+' قطعة</td><td>'+fmt(r.pr)+'</td><td>'+fmt(r.pr*r.n)+'</td></tr>';});return h;}
 
 // ================= NARRATED STAGES VIDEO (فيديو المراحل بالشرح) =================
-const NARR=["أَهْلًا بِيك. احنا دِلْوَقْتِي في مرحلة المباني، بِنِبْنِي الحيطان بالطُّوب الأحمر، ونحدد أماكن الأبواب والشَّبابِيك.", "دِلْوَقْتِي بدأنا تأسيس الكهرباء. الخراطيم بتمشي في الأرضية وجوه الحيطان، وكل بريزة ومفتاح ليها نزلة لحد اللوحة. ومفيش ولا خط ماشي في السقف.", "دِلْوَقْتِي حطينا تأسيس السباكة. مَواسِير المية السخنة والباردة، والصرف بميول لحد الصَّفَّايات.", "دي مرحلة تأسيس التكييف. النحاس والصرف بينزلوا في الحيطة، ويمشوا في الأرضية لحد الوحدة الخارجية.", "دِلْوَقْتِي عَمَلْنا المحارة. الحيطان بَقِت مستوية وجاهزة للدهان.", "دِلْوَقْتِي بنعزل الحمامات والمطبخ ضد المية، علشان مفيش أي تسريب بعد كده.", "دي مرحلة الأرضيات والسيراميك. ركبنا الأرضيات في الأوض، والسيراميك في الحمامات والمطبخ.", "دِلْوَقْتِي ركبنا الجبس بورد في السقف، مع الإضاءة المخفية.", "وبعد كده ركبنا الأبواب والشبابيك.", "دي مرحلة الدهانات. الحيطان أخدت اللون النهائي.", "دِلْوَقْتِي ركبنا الأدوات الصحية، والبرايز والمفاتيح، ووحدات الإضاءة.", "وكمان ركبنا المطبخ والدواليب.", "وأخيرًا الفرش والتسليم. الشقة جاهزة تستلمها على المفتاح. Nexus Innovations، معاك من الطُّوب الأحمر لحد التسليم."].map(t=>t.replace(/[ً-ْ]/g,''));
+const NARR=["بنبدأ من الأساس. الحيطان بتتبني بالطوب الأحمر بدقة، وكل باب وشباك في مكانه المظبوط.", "تأسيس الكهربا بخامات أصلية. الخراطيم ماشية في الأرض وجوه الحيطان، ومفيش ولا خط في السقف.", "السباكة بمواسير درجة أولى، مية سخنة وباردة، وصرف بميول محسوبة لحد الصفايات.", "تأسيس التكييف مخفي تماماً. النحاس والصرف جوه الحيطة والأرضية، عشان الشكل يفضل نضيف.", "المحارة بالقدة والميزان. حيطان مستوية تماماً، جاهزة لأفخم تشطيب.", "عزل كامل للحمامات والمطبخ، علشان راحة بالك لسنين قدام.", "أرضيات وسيراميك مختارين بعناية، وتركيب على الشعرة.", "أسقف جبس بورد بتصميمات راقية، وإضاءة مخفية بتدي إحساس دافي.", "أبواب وشبابيك بخامات فاخرة، وعزل للصوت والحرارة.", "الدهانات بألوان مدروسة، وتشطيب ناعم زي القطيفة.", "الأدوات الصحية، والبرايز، والإضاءة. كل حاجة بماركات عالمية.", "مطبخ ودواليب متفصلين على المقاس، تفاصيل بتفرق معاك كل يوم.", "وأخيراً الفرش والتسليم. بيتك جاهز، على المفتاح."];
+const NINTRO="أهلاً بيك في Nexus Innovations. هنا كل تفصيلة في بيتك معمولة بذوق وفخامة. تعالى نشوف الحكاية من أولها.",NOUTRO="Nexus Innovations. من الطوب الأحمر لحد المفتاح. كلمنا النهارده، واحجز معاينتك المجانية.";
+const NLOGO=new Image();NLOGO.src=BRAND.logo;
 const NV={on:false,i:-1,t:0,dur:0,rec:null,ac:null,dest:null,buf:[],src:null,comp:null,cx:null,voice:true,mus:'calm',mbuf:{},msrc:null,mg:null};
-const NCAP=document.createElement('div');NCAP.id='ncap';document.body.appendChild(NCAP);
+const NCAP=document.createElement('div');NCAP.id='ncap';document.body.appendChild(NCAP);const NLUX=document.createElement('div');NLUX.id='nlux';document.body.appendChild(NLUX);
 const NTO=(pr,ms)=>Promise.race([pr,new Promise(r=>setTimeout(()=>r(null),ms))]);
 function narrAud(u){return fetch(u).then(r=>r.ok?r.arrayBuffer():null).then(b=>b?new Promise(res=>{try{const q=NV.ac.decodeAudioData(b,res,()=>res(null));if(q&&q.catch)q.catch(()=>res(null));}catch(e){res(null);}}):null).catch(()=>null);}
 async function narrLoad(){try{if(!NV.ac)NV.ac=new (window.AudioContext||window.webkitAudioContext)();if(NV.ac.state==='suspended')await NTO(NV.ac.resume(),1500);}catch(e){return;}
- const jobs=[];if(NV.mus&&!NV.mbuf[NV.mus]){const m=NV.mus;jobs.push(narrAud('audio/music_'+m+'.mp3').then(x=>{if(x){NV.mbuf[m]=x;if(NV.on&&!NV.msrc&&NV.mus===m)narrMusic();}}));}
- if(NV.voice)NARR.forEach((_,i)=>{if(!NV.buf[i])jobs.push(narrAud('audio/f2_s'+String(i).padStart(2,'0')+'.mp3').then(x=>{if(x)NV.buf[i]=x;}));});
+ const jobs=[];if(NV.mus&&!NV.mbuf[NV.mus]){const m=NV.mus;jobs.push(narrAud('audio/music2_'+m+'.mp3').then(x=>{if(x){NV.mbuf[m]=x;if(NV.on&&!NV.msrc&&NV.mus===m)narrMusic();}}));}
+ if(NV.voice)for(let i=0;i<15;i++){if(!NV.buf[i])jobs.push(narrAud('audio/l_s'+String(i).padStart(2,'0')+'.mp3').then(x=>{if(x)NV.buf[i]=x;}));}
  await NTO(Promise.all(jobs),4000);}
-function narrTitle(i){const s=STAGES[i];return s.ic+' المرحلة '+(i+1)+' من '+STAGES.length+': '+s.t;}
-function narrStage(i){NV.i=i;NV.t=0;setStage(i,true);setCut(!FULLH.includes(i));const b=NV.buf[i];NV.dur=Math.max(5,(b&&NV.voice?b.duration:NARR[i].length/11)+1.6);
- if(NV.src){try{NV.src.stop();}catch(e){}NV.src=null;}if(b&&NV.voice){const s=NV.ac.createBufferSource();s.buffer=b;s.connect(NV.ac.destination);if(NV.dest)s.connect(NV.dest);const t0=NV.ac.currentTime;s.start(t0+.3);NV.src=s;if(NV.mg){NV.mg.gain.cancelScheduledValues(t0);NV.mg.gain.setTargetAtTime(MUSD,t0,.12);NV.mg.gain.setTargetAtTime(MUSV,t0+.4+b.duration,.5);}}
+function narrTitle(i){const s=STAGES[i];return 'المرحلة '+(i+1)+' · '+s.t;}
+function narrPlay(b){if(NV.src){try{NV.src.stop();}catch(e){}NV.src=null;}if(b&&NV.voice&&NV.ac){const s=NV.ac.createBufferSource();s.buffer=b;s.connect(NV.ac.destination);if(NV.dest)s.connect(NV.dest);const t0=NV.ac.currentTime;s.start(t0+.3);NV.src=s;if(NV.mg){NV.mg.gain.cancelScheduledValues(t0);NV.mg.gain.setTargetAtTime(MUSD,t0,.12);NV.mg.gain.setTargetAtTime(MUSV,t0+.4+b.duration,.5);}}}
+function narrCard(on,out){NLUX.innerHTML=on?'<img src="'+BRAND.logo+'"><h1>'+BRAND.name+'</h1><i></i><p>'+(out?NOUTRO:NINTRO)+'</p>'+(out?'<div class="ct"><span>واتساب 0'+BRAND.phone.slice(2)+'</span><span>'+BRAND.links[0].t+'</span></div><b>احجز معاينتك المجانية</b>':'<small>'+BRAND.tag+'</small>'):'';NLUX.classList.toggle('on',!!on);NLUX.classList.toggle('out',!!out);}
+function narrIntro(){NV.ph='intro';NV.i=-1;NV.t=0;setStage(STG_FINAL,true);setCut(true);const b=NV.buf[13];NV.dur=Math.max(7,(b&&NV.voice?b.duration:6)+2);narrPlay(b);NCAP.style.display='none';narrCard(true,false);labels.forEach(q=>q.visible=false);const T=V3(0,.4,0);controls.target.copy(T);camera.position.set(-9,13,12);}
+function narrOutro(){NV.ph='outro';NV.tour=false;NV.t=0;cap.style.visibility='hidden';const b=NV.buf[14];NV.dur=Math.max(9,(b&&NV.voice?b.duration:7)+4);narrPlay(b);NCAP.style.display='none';narrCard(true,true);labels.forEach(q=>q.visible=false);controls.target.set(0,.4,0);}
+function narrStage(i){NV.ph='stage';narrCard(false);NV.i=i;NV.t=0;setStage(i,true);setCut(!FULLH.includes(i));const b=NV.buf[i];NV.dur=Math.max(5,(b&&NV.voice?b.duration:NARR[i].length/11)+1.6);
+ narrPlay(b);
  NCAP.innerHTML='<b>'+narrTitle(i)+'</b><span>'+NARR[i]+'</span>';NCAP.style.display='block';}
 async function narrStart(record){if(NV.on)return narrStop();if(NV.voice||NV.mus){showInfo('بيجهز الشرح والموسيقى...',0);try{await NTO(narrLoad(),5000);}catch(e){}info.style.display='none';}
  if(EDIT.on)editOn(false);if(FURN.on)furnOn(false);if(document.body.classList.contains('stg'))stagesOn(false);if(mode==='walk')setMode('orbit');if(touring)stopTour();PRES.play=null;fly=null;
@@ -1373,21 +1388,35 @@ async function narrStart(record){if(NV.on)return narrStop();if(NV.voice||NV.mus)
   r.ondataavailable=e=>e.data.size&&ch.push(e.data);r.onstop=()=>{const b=new Blob(ch,{type:r.mimeType||'video/webm'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='nexus-finishing-stages.'+((r.mimeType||'').includes('mp4')?'mp4':'webm');a.click();showInfo('الفيديو اتحفظ في التنزيلات',3500);};
   NV.rec=r;r.start(500);}
  narrMusic();
- narrStage(0);if(PRES.on)presUI();}
-const MUSV=1,MUSD=.3;
+ document.body.classList.add('narr');narrIntro();if(PRES.on)presUI();}
+const MUSV=1,MUSD=.5;
 function narrMusic(){if(NV.mus&&NV.ac&&NV.mbuf[NV.mus]){const g=NV.ac.createGain();g.gain.value=0;g.gain.setTargetAtTime(MUSV,NV.ac.currentTime,.6);g.connect(NV.ac.destination);if(NV.dest)g.connect(NV.dest);const m=NV.ac.createBufferSource();m.buffer=NV.mbuf[NV.mus];m.loop=true;m.connect(g);m.start();NV.msrc=m;NV.mg=g;}}
-function narrStop(){if(!NV.on)return;NV.on=false;if(NV.tour){NV.tour=false;cap.style.visibility='';controls.enabled=true;}if(NV.mg){const g=NV.mg,m=NV.msrc,t=NV.ac.currentTime;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.15);setTimeout(()=>{try{m.stop();}catch(e){}g.disconnect();},900);NV.mg=null;NV.msrc=null;}if(NV.src){try{NV.src.stop();}catch(e){}NV.src=null;}if(NV.rec){const r=NV.rec;NV.rec=null;setTimeout(()=>{try{r.stop();}catch(e){}},800);}NV.dest=null;NV.comp=null;
+function narrStop(){if(!NV.on)return;NV.on=false;NV.ph='';narrCard(false);document.body.classList.remove('narr');if(NV.tour){NV.tour=false;cap.style.visibility='';controls.enabled=true;}if(NV.mg){const g=NV.mg,m=NV.msrc,t=NV.ac.currentTime;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.15);setTimeout(()=>{try{m.stop();}catch(e){}g.disconnect();},900);NV.mg=null;NV.msrc=null;}if(NV.src){try{NV.src.stop();}catch(e){}NV.src=null;}if(NV.rec){const r=NV.rec;NV.rec=null;setTimeout(()=>{try{r.stop();}catch(e){}},800);}NV.dest=null;NV.comp=null;
  NCAP.style.display='none';controls.enabled=true;document.body.classList.remove('clean');viewOff();setStage(STG_FINAL,false);setCut(true);if(PRES.on)presUI();}
-function narrStep(dt){if(!NV.on)return;NV.t+=dt;if(NV.tour){lifeStep(dt);return;}const off=camera.position.clone().sub(controls.target);off.applyAxisAngle(V3(0,1,0),dt*.07);camera.position.copy(controls.target).add(off);camera.lookAt(controls.target);
+function narrStep(dt){if(!NV.on)return;NV.t+=dt;if(NV.tour){lifeStep(dt);return;}if(NV.ph==='intro'||NV.ph==='outro'){const off=camera.position.clone().sub(controls.target);off.applyAxisAngle(V3(0,1,0),dt*.05);off.multiplyScalar(1-dt*.012);camera.position.copy(controls.target).add(off);camera.lookAt(controls.target);if(NV.t>=NV.dur){if(NV.ph==='intro')narrStage(0);else narrStop();}return;}const off=camera.position.clone().sub(controls.target);off.applyAxisAngle(V3(0,1,0),dt*.07);camera.position.copy(controls.target).add(off);camera.lookAt(controls.target);
  if(NV.t>=NV.dur){if(NV.i>=STAGES.length-1){if(NV.t>=NV.dur+1.2)lifeStart();}else narrStage(NV.i+1);}}
 function wrapAr(cx,t,maxW){const w=t.split(' ');const L=[];let cur='';w.forEach(x=>{const tr=cur?cur+' '+x:x;if(cx.measureText(tr).width>maxW&&cur){L.push(cur);cur=x;}else cur=tr;});if(cur)L.push(cur);return L;}
-function postRender(){if(!NV.on||!NV.comp)return;const c=NV.comp,cx=NV.cx,W2=c.width,H2=c.height;if(c.width!==renderer.domElement.width){c.width=renderer.domElement.width;c.height=renderer.domElement.height;}
- cx.drawImage(renderer.domElement,0,0,W2,H2);const k=W2/1280;cx.direction='rtl';cx.textAlign='right';
- const fs1=Math.round(34*k),fs2=Math.round(28*k),pad=24*k;cx.font='700 '+fs2+'px system-ui,Tahoma,sans-serif';const lines=wrapAr(cx,(NV.tour?NV.tx:NARR[NV.i])||'',W2-2*pad-40*k);const bh=pad*2+fs1*1.3+lines.length*fs2*1.45;
- const a=Math.min(1,NV.t/.5);cx.globalAlpha=a;cx.fillStyle='rgba(15,20,36,.82)';cx.fillRect(0,H2-bh,W2,bh);cx.fillStyle='#c8a24a';cx.fillRect(0,H2-bh,W2,5*k);
- cx.fillStyle='#c8a24a';cx.font='800 '+fs1+'px system-ui,Tahoma,sans-serif';cx.fillText(NV.tour?NV.tt:narrTitle(NV.i),W2-pad,H2-bh+pad+fs1);
- cx.fillStyle='#fff';cx.font='600 '+fs2+'px system-ui,Tahoma,sans-serif';lines.forEach((l,j)=>cx.fillText(l,W2-pad,H2-bh+pad+fs1*1.3+fs2*1.25+j*fs2*1.45));
- cx.globalAlpha=1;cx.textAlign='left';cx.direction='ltr';cx.font='700 '+Math.round(26*k)+'px system-ui,sans-serif';cx.fillStyle='rgba(15,20,36,.75)';cx.fillText(BRAND.name,pad+2,pad+26*k+2);cx.fillStyle='#fff';cx.fillText(BRAND.name,pad,pad+26*k);}
+function postRender(){if(!NV.on||!NV.comp)return;const c=NV.comp,cx=NV.cx;if(c.width!==renderer.domElement.width){c.width=renderer.domElement.width;c.height=renderer.domElement.height;}const W2=c.width,H2=c.height;
+ cx.drawImage(renderer.domElement,0,0,W2,H2);const k=W2/1280,GOLD='#d4b062',bar=Math.round(H2*.085);const FF='system-ui,"Segoe UI",Tahoma,sans-serif';
+ cx.fillStyle='#000';cx.fillRect(0,0,W2,bar);cx.fillRect(0,H2-bar,W2,bar);cx.fillStyle=GOLD;cx.globalAlpha=.7;cx.fillRect(0,bar,W2,1.5*k);cx.fillRect(0,H2-bar-1.5*k,W2,1.5*k);cx.globalAlpha=1;
+ if(NV.ph==='intro'||NV.ph==='outro'){const out=NV.ph==='outro';const a=Math.min(1,NV.t/1.2)*Math.min(1,Math.max(0,(NV.dur-NV.t)/.8+ (out?1:0)));
+  const g=cx.createRadialGradient(W2/2,H2/2,H2*.1,W2/2,H2/2,W2*.7);g.addColorStop(0,'rgba(8,10,18,'+(.8*a)+')');g.addColorStop(1,'rgba(4,5,10,'+(.96*a)+')');cx.fillStyle=g;cx.fillRect(0,bar,W2,H2-2*bar);
+  cx.globalAlpha=a;const ls=170*k,ly=H2*(out?.2:.26);if(NLOGO.complete&&NLOGO.naturalWidth){cx.save();cx.beginPath();cx.arc(W2/2,ly+ls/2,ls/2,0,7);cx.clip();cx.drawImage(NLOGO,W2/2-ls/2,ly,ls,ls);cx.restore();cx.strokeStyle=GOLD;cx.lineWidth=2*k;cx.beginPath();cx.arc(W2/2,ly+ls/2,ls/2+4*k,0,7);cx.stroke();}
+  cx.textAlign='center';cx.direction='ltr';cx.fillStyle='#fff';cx.font='300 '+Math.round(54*k)+'px '+FF;const ny=ly+ls+66*k;cx.fillText(BRAND.name.toUpperCase().split('').join(String.fromCharCode(8202)),W2/2,ny);
+  cx.fillStyle=GOLD;cx.fillRect(W2/2-90*k,ny+20*k,180*k,1.5*k);cx.font='400 '+Math.round(20*k)+'px '+FF;
+  if(!out){cx.fillText(BRAND.tag,W2/2,ny+54*k);}
+  cx.direction='rtl';cx.fillStyle='#f3efe6';cx.font='500 '+Math.round(27*k)+'px '+FF;wrapAr(cx,out?NOUTRO:NINTRO,W2*.7).forEach((l,j)=>cx.fillText(l,W2/2,ny+(out?62:100)*k+j*40*k));
+  if(out){const cy=ny+170*k;cx.direction='ltr';cx.fillStyle='#fff';cx.font='500 '+Math.round(28*k)+'px '+FF;cx.fillText('WhatsApp  0'+BRAND.phone.slice(2)+'    |    '+BRAND.links[0].t,W2/2,cy);
+   const bw=420*k,bh2=58*k;cx.fillStyle=GOLD;cx.fillRect(W2/2-bw/2,cy+28*k,bw,bh2);cx.fillStyle='#0b0d14';cx.direction='rtl';cx.font='800 '+Math.round(28*k)+'px '+FF;cx.fillText('احجز معاينتك المجانية',W2/2,cy+28*k+bh2*.66);}
+  cx.globalAlpha=1;cx.textAlign='left';cx.direction='ltr';return;}
+ const tt=NV.tour?NV.tt:narrTitle(NV.i),tx=(NV.tour?NV.tx:NARR[NV.i])||'';const a=Math.min(1,NV.t/.8);cx.globalAlpha=a;cx.direction='rtl';cx.textAlign='right';
+ const fs1=Math.round(24*k),fs2=Math.round(27*k),pad=40*k;cx.font='500 '+fs2+'px '+FF;const lines=wrapAr(cx,tx,W2*.62);const bh=fs1*1.6+lines.length*fs2*1.5+pad;
+ const g=cx.createLinearGradient(0,H2-bar-bh-70*k,0,H2-bar);g.addColorStop(0,'rgba(5,6,12,0)');g.addColorStop(.45,'rgba(5,6,12,.72)');g.addColorStop(1,'rgba(5,6,12,.9)');cx.fillStyle=g;cx.fillRect(0,H2-bar-bh-70*k,W2,bh+70*k);
+ const y0=H2-bar-bh+fs1;cx.fillStyle=GOLD;cx.font='600 '+fs1+'px '+FF;cx.fillText(tt,W2-pad,y0);cx.fillRect(W2-pad-60*k,y0+12*k,60*k,1.5*k);
+ cx.fillStyle='#fff';cx.font='500 '+fs2+'px '+FF;lines.forEach((l,j)=>cx.fillText(l,W2-pad,y0+fs1*.9+fs2*1.2+j*fs2*1.5));
+ cx.globalAlpha=1;cx.textAlign='left';cx.direction='ltr';const ly=bar/2,ls=bar*.62;if(NLOGO.complete&&NLOGO.naturalWidth){cx.save();cx.beginPath();cx.arc(pad+ls/2,ly,ls/2,0,7);cx.clip();cx.drawImage(NLOGO,pad,ly-ls/2,ls,ls);cx.restore();}
+ cx.fillStyle='#fff';cx.font='300 '+Math.round(20*k)+'px '+FF;cx.textBaseline='middle';cx.fillText(BRAND.name.toUpperCase(),pad+ls+12*k,ly);cx.fillStyle=GOLD;cx.textAlign='right';cx.fillText('LUXURY FINISHING',W2-pad,ly);cx.textAlign='left';
+ cx.fillStyle='#bbb';cx.font='400 '+Math.round(17*k)+'px '+FF;cx.fillText('WhatsApp 0'+BRAND.phone.slice(2),pad,H2-bar/2);cx.textBaseline='alphabetic';}
 
 // restore the saved layout now that everything it needs exists
 try{const sv=localStorage.getItem('nexus_layout');if(sv&&sv!==ORIG){restoreState(sv);rebuildAll(false);}}catch(e){console.warn(e);}
@@ -1467,17 +1496,16 @@ setInterval(ensurePC,1500);
 {const _ts=stopTour;stopTour=function(){setPC(false);_ts();};}
 {const _tst=tourStep;tourStep=function(dt){pcDraw(dt);_tst(dt);};}
 // presentation: after the narrated stages, the family lives in the finished flat
-const LSHOT=[{d:10,t:[3.3,.5,10.6],o:[-3.2,6,4],tt:'🏡 الشقة بعد التسليم',tx:'العيلة داخلة شقتها الجديدة.'},
- {d:8,t:[2.1,.6,2.2],o:[2.8,4.2,4.4],tt:'🛋 الريسبشن',tx:'الأب قاعد يتفرج على التلفزيون، وكل واحد بياخد مكانه.'},
- {d:11,t:[7.7,.7,7.9],o:[-2.6,4.4,2.8],tt:'💻 أوضة البنت',tx:'البنت في أوضتها، قاعدة على الكمبيوتر وبتتحرك براحتها.'},
- {d:8,t:[1.7,.8,7.7],o:[3.2,4.6,2.6],tt:'🍳 المطبخ',tx:'الأم في المطبخ، بتطبخ وتروح للتلاجة وترجع.'},
- {d:11,t:[6.6,.6,12.4],o:[-1.5,5.2,4.4],tt:'🧸 أوضة الأولاد',tx:'الأولاد في أوضتهم: واحد بيذاكر وبيقوم يقعد على السرير، والتاني رايح الحمام.'},
- {d:8,t:[0,0,0],o:null,tt:'Nexus Innovations',tx:'بيت جاهز تعيش فيه. Nexus Innovations، معاك من الطوب الأحمر لحد التسليم.'}];
+const LSHOT=[{d:10,t:[3.3,.5,10.6],o:[-3.2,6,4],tt:'الشقة بعد التسليم',tx:'العيلة داخلة شقتها الجديدة.'},
+ {d:8,t:[2.1,.6,2.2],o:[2.8,4.2,4.4],tt:'الريسبشن',tx:'الأب قاعد يتفرج على التلفزيون، وكل واحد بياخد مكانه.'},
+ {d:11,t:[7.7,.7,7.9],o:[-2.6,4.4,2.8],tt:'أوضة البنت',tx:'البنت في أوضتها، قاعدة على الكمبيوتر وبتتحرك براحتها.'},
+ {d:8,t:[1.7,.8,7.7],o:[3.2,4.6,2.6],tt:'المطبخ',tx:'الأم في المطبخ، بتطبخ وتروح للتلاجة وترجع.'},
+ {d:11,t:[6.6,.6,12.4],o:[-1.5,5.2,4.4],tt:'أوضة الأولاد',tx:'الأولاد في أوضتهم: واحد بيذاكر وبيقوم يقعد على السرير، والتاني رايح الحمام.'}];
 function lifeShot(i){NV.si=i;NV.st=0;const s=LSHOT[i];NV.tt=s.tt;NV.tx=s.tx;NCAP.innerHTML='<b>'+s.tt+'</b><span>'+s.tx+'</span>';NCAP.style.display='block';
  if(s.o){NV.cT=new THREE.Vector3(s.t[0]-cx,s.t[1],s.t[2]-cz);NV.cP=NV.cT.clone().add(new THREE.Vector3(...s.o));}else{NV.cT=overT.clone();NV.cP=overPos.clone();}}
 function lifeStart(){NV.tour=true;NV.t=0;startTour();controls.enabled=false;userMoved=true;cap.style.visibility='hidden';lifeShot(0);}
 function lifeStep(dt){NV.st+=dt;const s=LSHOT[NV.si];const k=Math.min(1,dt*(NV.si?1.1:.5));camera.position.lerp(NV.cP,k);controls.target.lerp(NV.cT,k);camera.lookAt(controls.target);
- if(NV.st>=s.d){if(NV.si<LSHOT.length-1)lifeShot(NV.si+1);else narrStop();}}
+ if(NV.st>=s.d){if(NV.si<LSHOT.length-1)lifeShot(NV.si+1);else narrOutro();}}
 window.__dbg.life={lifeStart,lifeStep,get agents(){return agents;},tick:dt=>tourStep(dt),get NV(){return NV;},narrStart,narrStage,setPC,get PC(){return PC;}};
 
 function visDeep(o){while(o){if(!o.visible)return false;o=o.parent;}return true;}
