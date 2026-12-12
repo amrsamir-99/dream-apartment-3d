@@ -1371,7 +1371,7 @@ async function narrStart(record){if(NV.on)return narrStop();if(NV.voice||NV.mus)
   NV.rec=r;r.start(500);}
  if(NV.mus&&NV.ac&&NV.mbuf[NV.mus]){const g=NV.ac.createGain();g.gain.value=0;g.gain.setTargetAtTime(MUSV,NV.ac.currentTime,.6);g.connect(NV.ac.destination);if(NV.dest)g.connect(NV.dest);const m=NV.ac.createBufferSource();m.buffer=NV.mbuf[NV.mus];m.loop=true;m.connect(g);m.start();NV.msrc=m;NV.mg=g;}
  narrStage(0);if(PRES.on)presUI();}
-const MUSV=.42,MUSD=.12;
+const MUSV=1,MUSD=.3;
 function narrStop(){if(!NV.on)return;NV.on=false;if(NV.mg){const g=NV.mg,m=NV.msrc,t=NV.ac.currentTime;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.15);setTimeout(()=>{try{m.stop();}catch(e){}g.disconnect();},900);NV.mg=null;NV.msrc=null;}if(NV.src){try{NV.src.stop();}catch(e){}NV.src=null;}if(NV.rec){const r=NV.rec;NV.rec=null;setTimeout(()=>{try{r.stop();}catch(e){}},800);}NV.dest=null;NV.comp=null;
  NCAP.style.display='none';controls.enabled=true;document.body.classList.remove('clean');viewOff();setStage(STG_FINAL,false);setCut(true);if(PRES.on)presUI();}
 function narrStep(dt){if(!NV.on)return;NV.t+=dt;const off=camera.position.clone().sub(controls.target);off.applyAxisAngle(V3(0,1,0),dt*.07);camera.position.copy(controls.target).add(off);camera.lookAt(controls.target);
