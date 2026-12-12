@@ -1355,7 +1355,7 @@ const NV={on:false,i:-1,t:0,dur:0,rec:null,ac:null,dest:null,buf:[],src:null,com
 const NCAP=document.createElement('div');NCAP.id='ncap';document.body.appendChild(NCAP);
 async function narrLoad(){if(!NV.ac)NV.ac=new (window.AudioContext||window.webkitAudioContext)();if(NV.ac.state==='suspended')await NV.ac.resume();
  if(NV.mus&&!NV.mbuf[NV.mus]){try{NV.mbuf[NV.mus]=await fetch('audio/music_'+NV.mus+'.mp3').then(r=>r.arrayBuffer()).then(b=>NV.ac.decodeAudioData(b));}catch(e){}}
- if(NV.buf.length===NARR.length)return;NV.buf=await Promise.all(NARR.map((_,i)=>fetch('audio/s'+String(i).padStart(2,'0')+'.mp3').then(r=>r.arrayBuffer()).then(b=>NV.ac.decodeAudioData(b)).catch(()=>null)));}
+ if(NV.buf.length===NARR.length)return;NV.buf=await Promise.all(NARR.map((_,i)=>fetch('audio/f2_s'+String(i).padStart(2,'0')+'.mp3').then(r=>r.arrayBuffer()).then(b=>NV.ac.decodeAudioData(b)).catch(()=>null)));}
 function narrTitle(i){const s=STAGES[i];return s.ic+' المرحلة '+(i+1)+' من '+STAGES.length+': '+s.t;}
 function narrStage(i){NV.i=i;NV.t=0;setStage(i,true);setCut(!FULLH.includes(i));const b=NV.buf[i];NV.dur=Math.max(5,(b&&NV.voice?b.duration:NARR[i].length/11)+1.6);
  if(NV.src){try{NV.src.stop();}catch(e){}NV.src=null;}if(b&&NV.voice){const s=NV.ac.createBufferSource();s.buffer=b;s.connect(NV.ac.destination);if(NV.dest)s.connect(NV.dest);const t0=NV.ac.currentTime;s.start(t0+.3);NV.src=s;if(NV.mg){NV.mg.gain.cancelScheduledValues(t0);NV.mg.gain.setTargetAtTime(MUSD,t0,.12);NV.mg.gain.setTargetAtTime(MUSV,t0+.4+b.duration,.5);}}
