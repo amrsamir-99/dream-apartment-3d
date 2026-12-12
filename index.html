@@ -1304,7 +1304,7 @@ function todApply(){if(TODH==null){TODK=null;return;}const h=TODH;const el=Math.
  const warm=Math.max(0,1-Math.abs(el)*2.2);if(TODK<1)sun.color.copy(DAY.sunC).lerp(new THREE.Color('#ff9a4d'),warm*.8).lerp(NIGHT.sunC,TODK);}
 function presUI(){let h='<div class="psec"><b>📷 اللقطات</b> <button id="pshot" class="sm gold">+ احفظ اللقطة دي</button></div><div class="pshots">'+(SHOTS.length?SHOTS.map((s,i)=>'<span class="pchip"><button data-go="'+i+'">'+(i+1)+'. '+esc(s.n)+'</button><button data-rm="'+i+'" class="x">✕</button></span>').join(''):'<small class="pnote">لف الكاميرا للزاوية اللي عاجباك ودوس "احفظ اللقطة". اعمل كذا لقطة وبعدين شغّل الفيلم.</small>')+'</div>';
  h+='<div class="psec"><button id="pplay" class="sm">'+(PRES.play?'⏸ وقف':'▶ شغّل الفيلم')+'</button> <button id="prec" class="sm">'+(PRES.rec?'⏹ وقف التسجيل':'⏺ سجّل فيديو')+'</button> السرعة <select id="pspd">'+[[8,'بطيء'],[5,'عادي'],[3,'سريع']].map(([v,n])=>'<option value="'+v+'"'+(+(PRES.spd||5)===v?' selected':'')+'>'+n+'</option>').join('')+'</select></div>';
- h+='<div class="psec"><b>🧱 مراحل التشطيب بالشرح</b> <button id="pnarr" class="sm gold">'+(NV.on&&!NV.rec?'⏹ وقف':'▶ اعرض بالشرح')+'</button> <button id="pnrec" class="sm">'+(NV.rec?'⏹ وقف التسجيل':'⏺ سجّل فيديو بالشرح')+'</button> <label><input type="checkbox" id="pnv"'+(NV.voice?' checked':'')+'> صوت الشرح</label></div>';
+ h+='<div class="psec"><b>🧱 مراحل التشطيب بالشرح</b> <button id="pnarr" class="sm gold">'+(NV.on&&!NV.rec?'⏹ وقف':'▶ اعرض بالشرح')+'</button> <button id="pnrec" class="sm">'+(NV.rec?'⏹ وقف التسجيل':'⏺ سجّل فيديو بالشرح')+'</button> <label><input type="checkbox" id="pnv"'+(NV.voice?' checked':'')+'> صوت الشرح</label> 🎵 <select id="pmus">'+[['calm','موسيقى هادية'],['energetic','موسيقى حماسية'],['','من غير موسيقى']].map(([v,n])=>'<option value="'+v+'"'+(NV.mus===v?' selected':'')+'>'+n+'</option>').join('')+'</select></div>';
  h+='<div class="psec"><b>🕒 وقت اليوم</b> <input id="ptod" type="range" min="6" max="23" step=".25" value="'+(TODH==null?12:TODH)+'"> <span id="ptodv">'+(TODH==null?'تلقائي':fmtH(TODH))+'</span> <button id="ptodr" class="sm">تلقائي</button></div>';
  h+='<div class="psec"><b>🎨 ستايل التشطيب</b> '+STYLES.map(([k,n])=>'<button data-sty="'+k+'" class="sm'+(STY===k?' on':'')+'">'+n+'</button>').join(' ')+'</div>';
  h+='<div class="psec"><button id="phd" class="sm gold">🖼 صورة عالية الجودة</button> <button id="pclean" class="sm">🙈 خبّي الأزرار</button> <button id="pwalk" class="sm">🚶 اتمشى جوه</button></div>';
@@ -1337,7 +1337,7 @@ $('ppanel').addEventListener('click',e=>{const t=e.target.closest('button');if(!
  else if(t.id==='pclean'){document.body.classList.add('clean');showInfo('دوس على ✕ فوق علشان ترجع الأزرار',2500);}
  else if(t.id==='pwalk'){presOn(false);setMode('walk');}
  else if(t.id==='pnarr')narrStart(false);else if(t.id==='pnrec'){if(NV.on)narrStop();else narrStart(true);}});
-$('ppanel').addEventListener('change',e=>{if(e.target.id==='pnv')NV.voice=e.target.checked;});
+$('ppanel').addEventListener('change',e=>{if(e.target.id==='pnv')NV.voice=e.target.checked;if(e.target.id==='pmus')NV.mus=e.target.value;});
 $('ppanel').addEventListener('input',e=>{if(e.target.id==='ptod'){TODH=+e.target.value;$('ptodv').textContent=fmtH(TODH);}if(e.target.id==='pspd')PRES.spd=+e.target.value;});
 $('ppanel').addEventListener('change',e=>{if(e.target.id==='pspd')PRES.spd=+e.target.value;});
 $('uncl').onclick=()=>{if(NV.on)narrStop();document.body.classList.remove('clean');};
@@ -1351,25 +1351,28 @@ function libRowsHTML(edit){if(!LIBS.length)return '';const m=new Map();LIBS.forE
 
 // ================= NARRATED STAGES VIDEO (فيديو المراحل بالشرح) =================
 const NARR=["أَهْلًا بِيك. احنا دِلْوَقْتِي في مرحلة المباني، بِنِبْنِي الحيطان بالطُّوب الأحمر، ونحدد أماكن الأبواب والشَّبابِيك.", "دِلْوَقْتِي بدأنا تأسيس الكهرباء. الخراطيم بتمشي في الأرضية وجوه الحيطان، وكل بريزة ومفتاح ليها نزلة لحد اللوحة. ومفيش ولا خط ماشي في السقف.", "دِلْوَقْتِي حطينا تأسيس السباكة. مَواسِير المية السخنة والباردة، والصرف بميول لحد الصَّفَّايات.", "دي مرحلة تأسيس التكييف. النحاس والصرف بينزلوا في الحيطة، ويمشوا في الأرضية لحد الوحدة الخارجية.", "دِلْوَقْتِي عَمَلْنا المحارة. الحيطان بَقِت مستوية وجاهزة للدهان.", "دِلْوَقْتِي بنعزل الحمامات والمطبخ ضد المية، علشان مفيش أي تسريب بعد كده.", "دي مرحلة الأرضيات والسيراميك. ركبنا الأرضيات في الأوض، والسيراميك في الحمامات والمطبخ.", "دِلْوَقْتِي ركبنا الجبس بورد في السقف، مع الإضاءة المخفية.", "وبعد كده ركبنا الأبواب والشبابيك.", "دي مرحلة الدهانات. الحيطان أخدت اللون النهائي.", "دِلْوَقْتِي ركبنا الأدوات الصحية، والبرايز والمفاتيح، ووحدات الإضاءة.", "وكمان ركبنا المطبخ والدواليب.", "وأخيرًا الفرش والتسليم. الشقة جاهزة تستلمها على المفتاح. Nexus Innovations، معاك من الطُّوب الأحمر لحد التسليم."].map(t=>t.replace(/[ً-ْ]/g,''));
-const NV={on:false,i:-1,t:0,dur:0,rec:null,ac:null,dest:null,buf:[],src:null,comp:null,cx:null,voice:true};
+const NV={on:false,i:-1,t:0,dur:0,rec:null,ac:null,dest:null,buf:[],src:null,comp:null,cx:null,voice:true,mus:'calm',mbuf:{},msrc:null,mg:null};
 const NCAP=document.createElement('div');NCAP.id='ncap';document.body.appendChild(NCAP);
 async function narrLoad(){if(!NV.ac)NV.ac=new (window.AudioContext||window.webkitAudioContext)();if(NV.ac.state==='suspended')await NV.ac.resume();
+ if(NV.mus&&!NV.mbuf[NV.mus]){try{NV.mbuf[NV.mus]=await fetch('audio/music_'+NV.mus+'.mp3').then(r=>r.arrayBuffer()).then(b=>NV.ac.decodeAudioData(b));}catch(e){}}
  if(NV.buf.length===NARR.length)return;NV.buf=await Promise.all(NARR.map((_,i)=>fetch('audio/s'+String(i).padStart(2,'0')+'.mp3').then(r=>r.arrayBuffer()).then(b=>NV.ac.decodeAudioData(b)).catch(()=>null)));}
 function narrTitle(i){const s=STAGES[i];return s.ic+' المرحلة '+(i+1)+' من '+STAGES.length+': '+s.t;}
 function narrStage(i){NV.i=i;NV.t=0;setStage(i,true);setCut(!FULLH.includes(i));const b=NV.buf[i];NV.dur=Math.max(5,(b&&NV.voice?b.duration:NARR[i].length/11)+1.6);
- if(NV.src){try{NV.src.stop();}catch(e){}NV.src=null;}if(b&&NV.voice){const s=NV.ac.createBufferSource();s.buffer=b;s.connect(NV.ac.destination);if(NV.dest)s.connect(NV.dest);s.start(NV.ac.currentTime+.3);NV.src=s;}
+ if(NV.src){try{NV.src.stop();}catch(e){}NV.src=null;}if(b&&NV.voice){const s=NV.ac.createBufferSource();s.buffer=b;s.connect(NV.ac.destination);if(NV.dest)s.connect(NV.dest);const t0=NV.ac.currentTime;s.start(t0+.3);NV.src=s;if(NV.mg){NV.mg.gain.cancelScheduledValues(t0);NV.mg.gain.setTargetAtTime(MUSD,t0,.12);NV.mg.gain.setTargetAtTime(MUSV,t0+.4+b.duration,.5);}}
  NCAP.innerHTML='<b>'+narrTitle(i)+'</b><span>'+NARR[i]+'</span>';NCAP.style.display='block';}
-async function narrStart(record){if(NV.on)return narrStop();if(NV.voice){showInfo('بيجهز الشرح...',0);try{await narrLoad();}catch(e){}info.style.display='none';}
+async function narrStart(record){if(NV.on)return narrStop();if(NV.voice||NV.mus){showInfo('بيجهز الشرح والموسيقى...',0);try{await narrLoad();}catch(e){}info.style.display='none';}
  if(EDIT.on)editOn(false);if(FURN.on)furnOn(false);if(document.body.classList.contains('stg'))stagesOn(false);if(mode==='walk')setMode('orbit');if(touring)stopTour();PRES.play=null;fly=null;
  persp();controls.enabled=false;document.body.classList.add('clean');viewOff();NV.on=true;
  if(record){if(!window.MediaRecorder||!renderer.domElement.captureStream){showInfo('المتصفح ده مش بيدعم تسجيل الفيديو، جرب كروم',3000);return narrStop();}
   const c=document.createElement('canvas');c.width=renderer.domElement.width;c.height=renderer.domElement.height;NV.comp=c;NV.cx=c.getContext('2d');
-  NV.dest=NV.voice?NV.ac.createMediaStreamDestination():null;const st=new MediaStream([...c.captureStream(30).getVideoTracks(),...(NV.voice?NV.dest.stream.getAudioTracks():[])]);
+  NV.dest=(NV.voice||NV.mus)&&NV.ac?NV.ac.createMediaStreamDestination():null;const st=new MediaStream([...c.captureStream(30).getVideoTracks(),...(NV.dest?NV.dest.stream.getAudioTracks():[])]);
   const mt=['video/mp4;codecs=avc1,mp4a.40.2','video/mp4;codecs=avc1,opus','video/webm;codecs=vp9,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'';const r=new MediaRecorder(st,mt?{mimeType:mt,videoBitsPerSecond:8e6}:{});const ch=[];
   r.ondataavailable=e=>e.data.size&&ch.push(e.data);r.onstop=()=>{const b=new Blob(ch,{type:r.mimeType||'video/webm'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='nexus-finishing-stages.'+((r.mimeType||'').includes('mp4')?'mp4':'webm');a.click();showInfo('الفيديو اتحفظ في التنزيلات',3500);};
   NV.rec=r;r.start(500);}
+ if(NV.mus&&NV.ac&&NV.mbuf[NV.mus]){const g=NV.ac.createGain();g.gain.value=0;g.gain.setTargetAtTime(MUSV,NV.ac.currentTime,.6);g.connect(NV.ac.destination);if(NV.dest)g.connect(NV.dest);const m=NV.ac.createBufferSource();m.buffer=NV.mbuf[NV.mus];m.loop=true;m.connect(g);m.start();NV.msrc=m;NV.mg=g;}
  narrStage(0);if(PRES.on)presUI();}
-function narrStop(){if(!NV.on)return;NV.on=false;if(NV.src){try{NV.src.stop();}catch(e){}NV.src=null;}if(NV.rec){const r=NV.rec;NV.rec=null;setTimeout(()=>{try{r.stop();}catch(e){}},400);}NV.dest=null;NV.comp=null;
+const MUSV=.42,MUSD=.12;
+function narrStop(){if(!NV.on)return;NV.on=false;if(NV.mg){const g=NV.mg,m=NV.msrc,t=NV.ac.currentTime;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.15);setTimeout(()=>{try{m.stop();}catch(e){}g.disconnect();},900);NV.mg=null;NV.msrc=null;}if(NV.src){try{NV.src.stop();}catch(e){}NV.src=null;}if(NV.rec){const r=NV.rec;NV.rec=null;setTimeout(()=>{try{r.stop();}catch(e){}},800);}NV.dest=null;NV.comp=null;
  NCAP.style.display='none';controls.enabled=true;document.body.classList.remove('clean');viewOff();setStage(STG_FINAL,false);setCut(true);if(PRES.on)presUI();}
 function narrStep(dt){if(!NV.on)return;NV.t+=dt;const off=camera.position.clone().sub(controls.target);off.applyAxisAngle(V3(0,1,0),dt*.07);camera.position.copy(controls.target).add(off);camera.lookAt(controls.target);
  if(NV.t>=NV.dur){if(NV.i>=STAGES.length-1){if(NV.t>=NV.dur+1.5)narrStop();}else narrStage(NV.i+1);}}
