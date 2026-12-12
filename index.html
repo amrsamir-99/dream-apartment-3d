@@ -101,6 +101,8 @@ body.stg #waf{bottom:128px}body.stg #hint{display:none}
 body.clean #uncl{display:block}body.clean #ui,body.clean .panel,body.clean #sbar,body.clean #waf,body.clean #hint,body.clean #info,body.clean #cap,body.clean #brand,body.clean nav{display:none!important}
 #ctx{position:fixed;z-index:6;display:none;gap:4px;align-items:center;flex-wrap:wrap;max-width:min(94vw,520px);background:#0f1424f2;color:#fff;border-radius:14px;padding:6px 8px;box-shadow:0 6px 20px #0005;font-size:13px}
 #ctx b{margin-inline-end:4px;color:#c8a24a}#ctx button{border:0;border-radius:10px;padding:7px 10px;background:#262d42;color:#fff;font-size:13px;cursor:pointer}#ctx button:hover{background:#3a4867}#ctx button.x{background:transparent;color:#aab3c8}
+#ncap{display:none;position:fixed;left:0;right:0;bottom:0;z-index:19;background:#0f1424d9;color:#fff;padding:14px 22px 18px;border-top:4px solid #c8a24a;font-size:19px;line-height:1.6;text-align:right}
+#ncap b{display:block;color:#c8a24a;font-size:21px;margin-bottom:2px}
 </style>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
 </head>
@@ -512,7 +514,7 @@ function setupPanel(id,title){const p=$(id);const h=document.createElement('div'
 setupPanel('mpanel','الألوان والخامات');setupPanel('qpanel','القياس');
 // keep the apartment centred in the free space next to a docked panel
 function viewOff(){let pw=0;for(const id of ['mpanel','qpanel','spanel','epanel','fpanel','ppanel']){const p=$(id);if(p.style.display==='block'&&p.classList.contains('dock')&&!p.classList.contains('min'))pw=Math.max(pw,p.offsetWidth+24);}
- if(pw&&isDesk())camera.setViewOffset(innerWidth,innerHeight,-pw/2,0,innerWidth,innerHeight);else camera.clearViewOffset();}
+ if(pw&&isDesk()&&!document.body.classList.contains('clean'))camera.setViewOffset(innerWidth,innerHeight,-pw/2,0,innerWidth,innerHeight);else camera.clearViewOffset();}
 
 // ---- install as an app (PWA) ----
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
@@ -1302,6 +1304,7 @@ function todApply(){if(TODH==null){TODK=null;return;}const h=TODH;const el=Math.
  const warm=Math.max(0,1-Math.abs(el)*2.2);if(TODK<1)sun.color.copy(DAY.sunC).lerp(new THREE.Color('#ff9a4d'),warm*.8).lerp(NIGHT.sunC,TODK);}
 function presUI(){let h='<div class="psec"><b>📷 اللقطات</b> <button id="pshot" class="sm gold">+ احفظ اللقطة دي</button></div><div class="pshots">'+(SHOTS.length?SHOTS.map((s,i)=>'<span class="pchip"><button data-go="'+i+'">'+(i+1)+'. '+esc(s.n)+'</button><button data-rm="'+i+'" class="x">✕</button></span>').join(''):'<small class="pnote">لف الكاميرا للزاوية اللي عاجباك ودوس "احفظ اللقطة". اعمل كذا لقطة وبعدين شغّل الفيلم.</small>')+'</div>';
  h+='<div class="psec"><button id="pplay" class="sm">'+(PRES.play?'⏸ وقف':'▶ شغّل الفيلم')+'</button> <button id="prec" class="sm">'+(PRES.rec?'⏹ وقف التسجيل':'⏺ سجّل فيديو')+'</button> السرعة <select id="pspd">'+[[8,'بطيء'],[5,'عادي'],[3,'سريع']].map(([v,n])=>'<option value="'+v+'"'+(+(PRES.spd||5)===v?' selected':'')+'>'+n+'</option>').join('')+'</select></div>';
+ h+='<div class="psec"><b>🧱 مراحل التشطيب بالشرح</b> <button id="pnarr" class="sm gold">'+(NV.on&&!NV.rec?'⏹ وقف':'▶ اعرض بالشرح')+'</button> <button id="pnrec" class="sm">'+(NV.rec?'⏹ وقف التسجيل':'⏺ سجّل فيديو بالشرح')+'</button> <label><input type="checkbox" id="pnv"'+(NV.voice?' checked':'')+'> صوت</label></div>';
  h+='<div class="psec"><b>🕒 وقت اليوم</b> <input id="ptod" type="range" min="6" max="23" step=".25" value="'+(TODH==null?12:TODH)+'"> <span id="ptodv">'+(TODH==null?'تلقائي':fmtH(TODH))+'</span> <button id="ptodr" class="sm">تلقائي</button></div>';
  h+='<div class="psec"><b>🎨 ستايل التشطيب</b> '+STYLES.map(([k,n])=>'<button data-sty="'+k+'" class="sm'+(STY===k?' on':'')+'">'+n+'</button>').join(' ')+'</div>';
  h+='<div class="psec"><button id="phd" class="sm gold">🖼 صورة عالية الجودة</button> <button id="pclean" class="sm">🙈 خبّي الأزرار</button> <button id="pwalk" class="sm">🚶 اتمشى جوه</button></div>';
@@ -1313,7 +1316,7 @@ let fly=null;function flyTo(s,d=1.2){if(mode==='walk')setMode('orbit');if(tourin
 function crP(a,b,c,d,t){const t2=t*t,t3=t2*t;return V3(0,0,0).addScaledVector(b,2).addScaledVector(c.clone().sub(a),t).addScaledVector(a.clone().multiplyScalar(2).sub(b.clone().multiplyScalar(5)).add(c.clone().multiplyScalar(4)).sub(d),t2).addScaledVector(b.clone().multiplyScalar(3).sub(a).sub(c.clone().multiplyScalar(3)).add(d),t3).multiplyScalar(.5);}
 function presPlay(){if(SHOTS.length<2){showInfo('احفظ لقطتين على الأقل علشان الفيلم',2500);return false;}if(mode==='walk')setMode('orbit');if(touring)stopTour();fly=null;PRES.play={t:0};controls.enabled=false;presUI();return true;}
 function presStop(){if(PRES.play){PRES.play=null;controls.enabled=true;}if(PRES.rec){try{PRES.rec.stop();}catch(e){}}presUI&&PRES.on&&presUI();}
-function presStep(dt){if(typeof ctxPos==='function')ctxPos();if(fly){fly.t+=dt/fly.d;const k=Math.min(1,fly.t),e=k*k*(3-2*k);camera.position.lerpVectors(fly.p0,fly.p1,e);controls.target.lerpVectors(fly.t0,fly.t1,e);camera.lookAt(controls.target);if(k>=1)fly=null;}
+function presStep(dt){if(typeof ctxPos==='function')ctxPos();narrStep(dt);if(fly){fly.t+=dt/fly.d;const k=Math.min(1,fly.t),e=k*k*(3-2*k);camera.position.lerpVectors(fly.p0,fly.p1,e);controls.target.lerpVectors(fly.t0,fly.t1,e);camera.lookAt(controls.target);if(k>=1)fly=null;}
  if(PRES.play){const n=SHOTS.length,seg=+(PRES.spd||5);PRES.play.t+=dt/seg;let i=Math.floor(PRES.play.t);if(i>=n-1){if(PRES.rec){presStop();return;}PRES.play.t=0;i=0;}const f=PRES.play.t-i,e=f*f*(3-2*f);
   const P=k=>V3(...SHOTS[Math.max(0,Math.min(n-1,k))].p),T=k=>V3(...SHOTS[Math.max(0,Math.min(n-1,k))].t);
   camera.position.copy(crP(P(i-1),P(i),P(i+1),P(i+2),e));controls.target.copy(crP(T(i-1),T(i),T(i+1),T(i+2),e));camera.lookAt(controls.target);}
@@ -1332,10 +1335,12 @@ $('ppanel').addEventListener('click',e=>{const t=e.target.closest('button');if(!
  else if(d.sty!=null)setStyle(d.sty);
  else if(t.id==='phd')hdShot();
  else if(t.id==='pclean'){document.body.classList.add('clean');showInfo('دوس على ✕ فوق علشان ترجع الأزرار',2500);}
- else if(t.id==='pwalk'){presOn(false);setMode('walk');}});
+ else if(t.id==='pwalk'){presOn(false);setMode('walk');}
+ else if(t.id==='pnarr')narrStart(false);else if(t.id==='pnrec'){if(NV.on)narrStop();else narrStart(true);}});
+$('ppanel').addEventListener('change',e=>{if(e.target.id==='pnv')NV.voice=e.target.checked;});
 $('ppanel').addEventListener('input',e=>{if(e.target.id==='ptod'){TODH=+e.target.value;$('ptodv').textContent=fmtH(TODH);}if(e.target.id==='pspd')PRES.spd=+e.target.value;});
 $('ppanel').addEventListener('change',e=>{if(e.target.id==='pspd')PRES.spd=+e.target.value;});
-$('uncl').onclick=()=>document.body.classList.remove('clean');
+$('uncl').onclick=()=>{if(NV.on)narrStop();document.body.classList.remove('clean');};
 $('pres').onclick=()=>presOn(!PRES.on);
 setupPanel('ppanel','طريقة العرض');
 // furniture placed from the library is priced in the BOQ
@@ -1343,6 +1348,40 @@ $('boq').addEventListener('change',e=>{const t=e.target;if(t.dataset.lp==null)re
 function libRowsHTML(edit){if(!LIBS.length)return '';const m=new Map();LIBS.forEach((s,i)=>{const pr=s.p!=null?+s.p:libPrice(s.k);const key=s.k+'|'+pr+'|'+cmL(s.w)+'|'+cmL(s.d);if(!m.has(key))m.set(key,{s,i,n:0,pr});m.get(key).n++;});
  let h='<tr class="sec"><td colspan="'+(edit?3:4)+'">🛋 الفرش من المكتبة</td><td>'+fmt(libTot())+'</td></tr>';
  m.forEach(r=>{const nm=CATK[r.s.k][3]+' ('+cmL(r.s.w)+'×'+cmL(r.s.d)+')';h+=edit?'<tr><td>'+nm+'</td><td>'+r.n+' قطعة</td><td><input data-lp="'+r.i+'" type="number" value="'+r.pr+'"></td><td>'+fmt(r.pr*r.n)+'</td></tr>':'<tr><td>'+nm+'</td><td>من المكتبة</td><td>'+r.n+' قطعة</td><td>'+fmt(r.pr)+'</td><td>'+fmt(r.pr*r.n)+'</td></tr>';});return h;}
+
+// ================= NARRATED STAGES VIDEO (فيديو المراحل بالشرح) =================
+const NARR=["أَهْلًا بِيك. احنا دِلْوَقْتِي في مرحلة المباني، بِنِبْنِي الحيطان بالطُّوب الأحمر، ونحدد أماكن الأبواب والشَّبابِيك.", "دِلْوَقْتِي بدأنا تأسيس الكهرباء. الخراطيم بتمشي في الأرضية وجوه الحيطان، وكل بريزة ومفتاح ليها نزلة لحد اللوحة. ومفيش ولا خط ماشي في السقف.", "دِلْوَقْتِي حطينا تأسيس السباكة. مَواسِير المية السخنة والباردة، والصرف بميول لحد الصَّفَّايات.", "دي مرحلة تأسيس التكييف. النحاس والصرف بينزلوا في الحيطة، ويمشوا في الأرضية لحد الوحدة الخارجية.", "دِلْوَقْتِي عَمَلْنا المحارة. الحيطان بَقِت مستوية وجاهزة للدهان.", "دِلْوَقْتِي بنعزل الحمامات والمطبخ ضد المية، علشان مفيش أي تسريب بعد كده.", "دي مرحلة الأرضيات والسيراميك. ركبنا الأرضيات في الأوض، والسيراميك في الحمامات والمطبخ.", "دِلْوَقْتِي ركبنا الجبس بورد في السقف، مع الإضاءة المخفية.", "ركبنا الأبواب والشَّبابِيك.", "دي مرحلة الدهانات. الحيطان أخدت اللون النهائي.", "دِلْوَقْتِي ركبنا الأدوات الصحية، والبرايز والمفاتيح، ووحدات الإضاءة.", "ركبنا المطبخ والدواليب.", "وأخيرًا الفرش والتسليم. الشقة جاهزة تستلمها على المفتاح. نكسس إنوفيشنز، معاك من الطُّوب الأحمر لحد التسليم."].map(t=>t.replace(/[ً-ْ]/g,''));
+const NV={on:false,i:-1,t:0,dur:0,rec:null,ac:null,dest:null,buf:[],src:null,comp:null,cx:null,voice:true};
+const NCAP=document.createElement('div');NCAP.id='ncap';document.body.appendChild(NCAP);
+async function narrLoad(){if(!NV.ac)NV.ac=new (window.AudioContext||window.webkitAudioContext)();if(NV.ac.state==='suspended')await NV.ac.resume();
+ if(NV.buf.length===NARR.length)return;NV.buf=await Promise.all(NARR.map((_,i)=>fetch('audio/s'+String(i).padStart(2,'0')+'.mp3').then(r=>r.arrayBuffer()).then(b=>NV.ac.decodeAudioData(b)).catch(()=>null)));}
+function narrTitle(i){const s=STAGES[i];return s.ic+' المرحلة '+(i+1)+' من '+STAGES.length+': '+s.t;}
+function narrStage(i){NV.i=i;NV.t=0;setStage(i,true);setCut(!FULLH.includes(i));const b=NV.buf[i];NV.dur=Math.max(4.5,(b&&NV.voice?b.duration:NARR[i].length/14)+1.4);
+ if(NV.src){try{NV.src.stop();}catch(e){}NV.src=null;}if(b&&NV.voice){const s=NV.ac.createBufferSource();s.buffer=b;s.connect(NV.ac.destination);if(NV.dest)s.connect(NV.dest);s.start(NV.ac.currentTime+.3);NV.src=s;}
+ NCAP.innerHTML='<b>'+narrTitle(i)+'</b><span>'+NARR[i]+'</span>';NCAP.style.display='block';}
+async function narrStart(record){if(NV.on)return narrStop();showInfo('بيجهز الشرح...',0);try{await narrLoad();}catch(e){}info.style.display='none';
+ if(EDIT.on)editOn(false);if(FURN.on)furnOn(false);if(document.body.classList.contains('stg'))stagesOn(false);if(mode==='walk')setMode('orbit');if(touring)stopTour();PRES.play=null;fly=null;
+ persp();controls.enabled=false;document.body.classList.add('clean');viewOff();NV.on=true;
+ if(record){if(!window.MediaRecorder||!renderer.domElement.captureStream){showInfo('المتصفح ده مش بيدعم تسجيل الفيديو، جرب كروم',3000);return narrStop();}
+  const c=document.createElement('canvas');c.width=renderer.domElement.width;c.height=renderer.domElement.height;NV.comp=c;NV.cx=c.getContext('2d');
+  NV.dest=NV.ac.createMediaStreamDestination();const st=new MediaStream([...c.captureStream(30).getVideoTracks(),...(NV.voice?NV.dest.stream.getAudioTracks():[])]);
+  const mt=['video/mp4;codecs=avc1,mp4a.40.2','video/mp4;codecs=avc1,opus','video/webm;codecs=vp9,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'';const r=new MediaRecorder(st,mt?{mimeType:mt,videoBitsPerSecond:8e6}:{});const ch=[];
+  r.ondataavailable=e=>e.data.size&&ch.push(e.data);r.onstop=()=>{const b=new Blob(ch,{type:r.mimeType||'video/webm'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='nexus-finishing-stages.'+((r.mimeType||'').includes('mp4')?'mp4':'webm');a.click();showInfo('الفيديو اتحفظ في التنزيلات',3500);};
+  NV.rec=r;r.start(500);}
+ narrStage(0);if(PRES.on)presUI();}
+function narrStop(){if(!NV.on)return;NV.on=false;if(NV.src){try{NV.src.stop();}catch(e){}NV.src=null;}if(NV.rec){const r=NV.rec;NV.rec=null;setTimeout(()=>{try{r.stop();}catch(e){}},400);}NV.dest=null;NV.comp=null;
+ NCAP.style.display='none';controls.enabled=true;document.body.classList.remove('clean');viewOff();setStage(STG_FINAL,false);setCut(true);if(PRES.on)presUI();}
+function narrStep(dt){if(!NV.on)return;NV.t+=dt;const off=camera.position.clone().sub(controls.target);off.applyAxisAngle(V3(0,1,0),dt*.07);camera.position.copy(controls.target).add(off);camera.lookAt(controls.target);
+ if(NV.t>=NV.dur){if(NV.i>=STAGES.length-1){if(NV.t>=NV.dur+1.5)narrStop();}else narrStage(NV.i+1);}}
+function wrapAr(cx,t,maxW){const w=t.split(' ');const L=[];let cur='';w.forEach(x=>{const tr=cur?cur+' '+x:x;if(cx.measureText(tr).width>maxW&&cur){L.push(cur);cur=x;}else cur=tr;});if(cur)L.push(cur);return L;}
+function postRender(){if(!NV.on||!NV.comp)return;const c=NV.comp,cx=NV.cx,W2=c.width,H2=c.height;if(c.width!==renderer.domElement.width){c.width=renderer.domElement.width;c.height=renderer.domElement.height;}
+ cx.drawImage(renderer.domElement,0,0,W2,H2);const k=W2/1280;cx.direction='rtl';cx.textAlign='right';
+ const fs1=Math.round(34*k),fs2=Math.round(28*k),pad=24*k;cx.font='700 '+fs2+'px system-ui,Tahoma,sans-serif';const lines=wrapAr(cx,NARR[NV.i]||'',W2-2*pad-40*k);const bh=pad*2+fs1*1.3+lines.length*fs2*1.45;
+ const a=Math.min(1,NV.t/.5);cx.globalAlpha=a;cx.fillStyle='rgba(15,20,36,.82)';cx.fillRect(0,H2-bh,W2,bh);cx.fillStyle='#c8a24a';cx.fillRect(0,H2-bh,W2,5*k);
+ cx.fillStyle='#c8a24a';cx.font='800 '+fs1+'px system-ui,Tahoma,sans-serif';cx.fillText(narrTitle(NV.i),W2-pad,H2-bh+pad+fs1);
+ cx.fillStyle='#fff';cx.font='600 '+fs2+'px system-ui,Tahoma,sans-serif';lines.forEach((l,j)=>cx.fillText(l,W2-pad,H2-bh+pad+fs1*1.3+fs2*1.25+j*fs2*1.45));
+ cx.globalAlpha=1;cx.textAlign='left';cx.direction='ltr';cx.font='700 '+Math.round(26*k)+'px system-ui,sans-serif';cx.fillStyle='rgba(15,20,36,.75)';cx.fillText(BRAND.name,pad+2,pad+26*k+2);cx.fillStyle='#fff';cx.fillText(BRAND.name,pad,pad+26*k);}
+
 // restore the saved layout now that everything it needs exists
 try{const sv=localStorage.getItem('nexus_layout');if(sv&&sv!==ORIG){restoreState(sv);rebuildAll(false);}}catch(e){console.warn(e);}
 window.__dbg.app={root,wallG,camera,controls,get ROUTES(){return ROUTES;},get W(){return W;},EP,LIBS,Q,setStage,snapState};
@@ -1389,7 +1428,7 @@ CTX.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
 
 function visDeep(o){while(o){if(!o.visible)return false;o=o.parent;}return true;}
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);viewOff();});
-renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05);presStep(dt);tourStep(dt);dayNight(dt);stageStep(dt);if(mode==='walk')walkStep(dt);else controls.update();renderer.render(scene,camera);});
+renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05);presStep(dt);tourStep(dt);dayNight(dt);stageStep(dt);if(mode==='walk')walkStep(dt);else controls.update();renderer.render(scene,camera);postRender();});
 </script>
 </body>
 </html>
