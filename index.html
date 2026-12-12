@@ -68,6 +68,7 @@ canvas{display:block;touch-action:none}
 .tot{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:13px;background:#f6f3ec;border-radius:10px;padding:8px}
 #spanel .sw button:disabled{opacity:.4}
 body.stg #waf{bottom:128px}body.stg #hint{display:none}
+.sdur{font-size:12.5px;color:#8a6a45;margin-bottom:4px}
 </style>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
 </head>
@@ -504,7 +505,7 @@ function dayNight(dt){const goal=night?1:0;if(Math.abs(dn-goal)<.001&&dn===goal)
  C.glass.color.copy(DAY.glass).lerp(NIGHT.glass,k);roomLights.forEach(p=>p.intensity=L(DAY.pl,NIGHT.pl));renderer.toneMappingExposure=L(DAY.exp,NIGHT.exp);
  $('hint').style.color=k>.5?'#ccd':'#556';}
 // ================= finishing stages: from red brick to fully furnished =================
-const STG_FINAL=8;
+const STG_FINAL=12;
 const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
 // --- textures for the site stages ---
 const TXS={
@@ -580,19 +581,35 @@ for(const [R,fs] of byRoom){const f0=fs[0];const man=f0.p.clone().addScaledVecto
   if(f.w.cold){const a=p.clone().addScaledVector(o,-.07);path(plRun,LP(man,a,.32).concat([V3(a.x,.55,a.z)]),.017,SM.cold);seg(plStub,V3(a.x,.5,a.z),V3(a.x,.6,a.z),.014,SM.cold);nPl++;}
   if(f.w.hot){const a=p.clone().addScaledVector(o,.07);const m2=man.clone().addScaledVector(V3(o.z,0,o.x),.06);path(plRun,LP(m2,a,.25).concat([V3(a.x,.55,a.z)]),.017,SM.hot);seg(plStub,V3(a.x,.5,a.z),V3(a.x,.6,a.z),.014,SM.hot);nPl++;}
   const d=p.clone().add(V3(0,0,0));path(plRun,LP(d,drn,.05),f.w.dr*.8,SM.drain);seg(plStub,V3(d.x,0,d.z),V3(d.x,.12,d.z),f.w.dr,SM.drain);nPl++;}}
-// AC drain lines in rooms with windows
-for(const R of ROOMS){if(isWet(R.t)||/الطرقة/.test(R.t))continue;const h=R.hits.find(h=>h&&!h.glass&&h.d>.35);if(!h)continue;const i=R.hits.indexOf(h);const [dx,dz]=DIRS[i];const p=h.p.clone().add(V3(-dx*.03+(dz?.5:0),0,-dz*.03+(dx?.5:0)));
- path(plRun,[V3(p.x,2.45,p.z),V3(p.x,.05,p.z)],.009,SM.acd);}
+// ---------- AC first fix: copper pair + drain, indoor units at fixtures stage ----------
+const acRun=new THREE.Group(),acUnit=new THREE.Group();[acRun,acUnit].forEach(g=>root.add(g));let nAC=0,acCu=0;
+const SMcu=mat('#b8733a',{metalness:.7,roughness:.35});
+for(const R of ROOMS){if(isWet(R.t)||/الطرقة/.test(R.t))continue;const h=R.hits.find(h=>h&&!h.glass&&h.d>.35);if(!h)continue;const i=R.hits.indexOf(h);const [dx,dz]=DIRS[i];
+ const p=h.p.clone().add(V3(-dx*.03+(dz?.5:0),0,-dz*.03+(dx?.5:0)));nAC++;
+ const g=R.hits.find(q=>q&&q.glass)||R.hits.find(q=>q&&q!==h&&!q.glass);const out=g?g.p.clone():p.clone();
+ const pts=[V3(p.x,2.4,p.z),V3(p.x,2.6,p.z),V3(out.x,2.6,p.z),V3(out.x,2.6,out.z)];for(let k=1;k<pts.length;k++)acCu+=pts[k].distanceTo(pts[k-1]);
+ path(acRun,pts,.014,SMcu);path(acRun,pts.map(v=>v.clone().add(V3(.04*(dz?1:0),-.04,.04*(dx?1:0)))),.011,SMcu);
+ path(acRun,[V3(p.x+.12*(dz?1:0),2.35,p.z+.12*(dx?1:0)),V3(p.x+.12*(dz?1:0),.05,p.z+.12*(dx?1:0))],.01,SM.acd);
+ bx(acUnit,.95,.3,.22,SM.acd,p.x-dx*.12,2.3,p.z-dz*.12,Math.atan2(-dx,-dz));}
+acCu*=2;
 // ---------- wet-room wall tiles (only where there is real wall, so door gaps stay open) ----------
-const tileG=new THREE.Group();root.add(tileG);let tileWall=0,tileFloor=0;
-for(const R of ROOMS){if(!isWet(R.t))continue;tileFloor+=(R.x1-R.x0)*(R.z1-R.z0);if(!isBath(R.t))continue;
+const tileG=new THREE.Group(),isoG=new THREE.Group();root.add(tileG);root.add(isoG);let tileWall=0,tileFloor=0,isoA=0,wetP=0;const SMiso=new THREE.MeshStandardMaterial({color:'#2a2a2c',roughness:.7,side:THREE.DoubleSide,clippingPlanes:[cutPlane]});
+for(const R of ROOMS){if(!isWet(R.t))continue;const fa=(R.x1-R.x0)*(R.z1-R.z0);tileFloor+=fa;isoA+=fa;
+ {const f=new THREE.Mesh(new THREE.PlaneGeometry(R.x1-R.x0,R.z1-R.z0),SMiso);f.rotation.x=-Math.PI/2;f.position.set((R.x0+R.x1)/2,.006,(R.z0+R.z1)/2);isoG.add(f);}
+ if(!isBath(R.t))continue;
  const sides=[{a:V3(R.x1,0,R.z0),b:V3(R.x1,0,R.z1),n:[1,0]},{a:V3(R.x0,0,R.z0),b:V3(R.x0,0,R.z1),n:[-1,0]},{a:V3(R.x0,0,R.z1),b:V3(R.x1,0,R.z1),n:[0,1]},{a:V3(R.x0,0,R.z0),b:V3(R.x1,0,R.z0),n:[0,-1]}];
  for(const s of sides){const L=s.a.distanceTo(s.b);const N=Math.max(1,Math.round(L/.1));let run=null;const flush=(t1)=>{if(run===null)return;const t0=run,len=(t1-t0)*L;if(len>.12){const pa=s.a.clone().lerp(s.b,(t0+t1)/2);
     const pm=new THREE.Mesh(new THREE.PlaneGeometry(len,2.4),SM.wtile);pm.position.set(pa.x-s.n[0]*.012,1.2,pa.z-s.n[1]*.012);pm.rotation.y=Math.atan2(-s.n[0],-s.n[1]);
-    const uv=pm.geometry.attributes.uv;for(let k=0;k<uv.count;k++)uv.setXY(k,uv.getX(k)*len,uv.getY(k)*2.4);pm.receiveShadow=true;tileG.add(pm);tileWall+=len*2.4;}run=null;};
+    const uv=pm.geometry.attributes.uv;for(let k=0;k<uv.count;k++)uv.setXY(k,uv.getX(k)*len,uv.getY(k)*2.4);pm.receiveShadow=true;tileG.add(pm);tileWall+=len*2.4;wetP+=len;const iz=new THREE.Mesh(new THREE.PlaneGeometry(len,.35),SMiso);iz.position.set(pa.x-s.n[0]*.008,.175,pa.z-s.n[1]*.008);iz.rotation.y=pm.rotation.y;isoG.add(iz);isoA+=len*.35;}run=null;};
   for(let k=0;k<N;k++){const t=(k+.5)/N;const q=s.a.clone().lerp(s.b,t);const h=castL(q.x-s.n[0]*.25,1.0,q.z-s.n[1]*.25,s.n[0],s.n[1],.45);const wall=h&&!h.glass;
    if(wall&&run===null)run=k/N;if(!wall&&run!==null)flush(k/N);}flush(1);}}
-clipAll(tileG);[elecRun,elecBox,elecFin,plRun,plStub].forEach(clipAll);
+// ---------- gypsum board: perimeter soffit with hidden LED cove (dry rooms) ----------
+const gypG=new THREE.Group();root.add(gypG);let gypL=0,gypA=0;const SMgyp=mat('#f7f6f3',{roughness:.9});
+for(const R of ROOMS){if(isWet(R.t)||/أوضة 2/.test(R.t))continue;const w=R.x1-R.x0,d=R.z1-R.z0,b=Math.min(.55,Math.min(w,d)/4),y=2.5,t=.1,cx2=(R.x0+R.x1)/2,cz2=(R.z0+R.z1)/2;
+ bx(gypG,w,t,b,SMgyp,cx2,y+t/2,R.z0+b/2);bx(gypG,w,t,b,SMgyp,cx2,y+t/2,R.z1-b/2);bx(gypG,b,t,d-2*b,SMgyp,R.x0+b/2,y+t/2,cz2);bx(gypG,b,t,d-2*b,SMgyp,R.x1-b/2,y+t/2,cz2);
+ for(const [x,z,ww,dd] of [[cx2,R.z0+b,w-2*b,.02],[cx2,R.z1-b,w-2*b,.02],[R.x0+b,cz2,.02,d-2*b],[R.x1-b,cz2,.02,d-2*b]])bx(gypG,ww,.025,dd,lampM,x,y+t+.02,z);
+ gypL+=2*(w+d);gypA+=w*d-(w-2*b)*(d-2*b);}
+clipAll(tileG);[elecRun,elecBox,elecFin,plRun,plStub,acRun,acUnit,gypG].forEach(clipAll);
 // ---------- windows: aluminium frames ----------
 const winG=new THREE.Group();root.add(winG);let winArea=0;
 for(const g of glassMeshes){const p=g.geometry.parameters,c=g.position;const along=p.width>=p.depth?'x':'z';const L=along==='x'?p.width:p.depth,T=Math.min(p.width,p.depth)*.6,Hh=p.height,f=.05;winArea+=L*Hh;
@@ -603,57 +620,107 @@ clipAll(winG);
 const polyA=pl=>{let a=0;for(let i=0;i<pl.length;i++){const [x0,z0]=pl[i],[x1,z1]=pl[(i+1)%pl.length];a+=x0*z1-x1*z0;}return Math.abs(a)/2;};
 const polyP=pl=>{let p=0;for(let i=0;i<pl.length;i++){const [x0,z0]=pl[i],[x1,z1]=pl[(i+1)%pl.length];p+=Math.hypot(x1-x0,z1-z0);}return p;};
 const floorA=polyA(S.floor),outerP=polyP(S.floor);let roomP=0,roomA=0;ROOMS.forEach(R=>{roomP+=2*((R.x1-R.x0)+(R.z1-R.z0));roomA+=(R.x1-R.x0)*(R.z1-R.z0);});
-const Q={brickA:(roomP+outerP)/2*H,brickV:(roomP+outerP)/2*H*.2,plaster:roomP*H+outerP*H,paint:roomP*H-tileWall+floorA,elec:nSock+nSw+nLight,sock:nSock,sw:nSw,light:nLight,
+const Q={brickA:(roomP+outerP)/2*H,brickV:(roomP+outerP)/2*H*.2,plaster:roomP*H+outerP*H,paint:roomP*H-tileWall+floorA-gypA,elec:nSock+nSw+nLight,sock:nSock,sw:nSw,light:nLight,
  plumb:nPl,baths:ROOMS.filter(r=>isBath(r.t)).length,wetFloor:tileFloor,wetWall:tileWall,dryFloor:Math.max(0,floorA-tileFloor),wins:glassMeshes.length,winA:winArea,doors:ROOMS.length-1,
- furn:S.items.filter(i=>!['wc','basin','shower','washer','kbase','kupper','tall'].includes(i.t)).length+12,floorA};
+ furn:S.items.filter(i=>!['wc','basin','shower','washer','kbase','kupper','tall','ward'].includes(i.t)).length+12,floorA,
+ ceil:floorA,lint:ROOMS.length-1+glassMeshes.length,lowc:nDry()*2,board:1,acN:nAC,acCu,acPow:nAC,heat:2,iso:isoA,
+ skirt:Math.max(0,roomP-ROOMS.filter(r=>isBath(r.t)).reduce((a,r)=>a+2*((r.x1-r.x0)+(r.z1-r.z0)),0)-(ROOMS.length-1)*1.8),thr:ROOMS.length-1,
+ gypL,gypA,entry:1,mix:ROOMS.filter(r=>isBath(r.t)).length*2+1,kitL:S.items.filter(i=>i.t==='kbase').reduce((a,i)=>a+Math.max(Math.abs(i.r[2]-i.r[0]),Math.abs(i.r[3]-i.r[1])),0),
+ wardL:S.items.filter(i=>i.t==='ward').reduce((a,i)=>a+Math.max(Math.abs(i.r[2]-i.r[0]),Math.abs(i.r[3]-i.r[1])),0)+2.77,
+ curt:glassMeshes.reduce((a,g)=>a+Math.max(g.geometry.parameters.width,g.geometry.parameters.depth),0),light2:nLight};
+function nDry(){return ROOMS.filter(r=>!isWet(r.t)&&!/الطرقة/.test(r.t)).length;}
 window.__dbg={ROOMS,Q,fixtures};const r1=v=>Math.round(v*10)/10;
 // ---------- stage definitions (content from the office's own notes) ----------
 const STAGES=[
- {ic:'🧱',t:'المباني (الطوب الأحمر)',d:'دي الشقة وهي لسه طوب أحمر: الحيطان متبنية والأرضية خرسانة، ومفيش أي تشطيب. من هنا بنبدأ معاك.',
-  L:[['الماتريال',['الطوب','الأسمنت','الرمل','العتب فوق الأبواب والشبابيك','المياه']],['طرق الاستلام',['الميزان: استقامة ورأسية الحيطة','المتر الليزر: المقاسات والزوايا']]],
-  q:[['مباني الحيطان (تقريبي)','م²','brickA']]},
- {ic:'⚡',t:'تأسيس الكهرباء',d:'بنرسم مسارات الكهرباء في الحيطة والسقف قبل المحارة: كل بريزة ومفتاح ونقطة نور ليها مكان ومسار لحد اللوحة.',
-  L:[['التأسيس',['المسارات','الخراطيم','السلك','العلب','لوحة الكهرباء']]],
+ {ic:'🧱',t:'المباني (الطوب الأحمر)',d:'دي الشقة على الطوب الأحمر: حيطان مبنية وأرضية خرسانة ومفيش أي تشطيب. هنا بنستلم الشقة ونظبط أي تعديل في المباني قبل ما نبدأ.',dur:'1 إلى 2 أسبوع حسب التعديلات',
+  L:[['الخطوات بالترتيب',['استلام الشقة ومراجعة مقاساتها على الرسمة','تحديد التعديلات مع العميل (هدم أو بناء) وتوقيع الحيطان الجديدة على الأرض','بناء القواطيع نص طوبة (12 سم) والخارجي طوبة (25 سم)','صب العتب الخرسانية فوق فتحات الأبواب والشبابيك','رش المباني بالمية من 3 لـ 7 أيام']],
+   ['الخامات',['طوب أحمر أو طفلي (25×12×6 سم)','أسمنت بورتلاندي','رمل','حديد للعتب','مية']],
+   ['الاستلام (بنتأكد من إيه)',['بالميزان: الحيطة رأسية ومستقيمة','بالمتر الليزر: المقاسات والزوايا 90 درجة','العراميس مليانة ومتساوية (1 لـ 1.5 سم)','فتحات الأبواب والشبابيك بالمقاس الصح']]],
+  q:[['مباني حيطان (تقريبي)','م²','brickA'],['عتب أبواب وشبابيك','عتبة','lint']]},
+ {ic:'⚡',t:'تأسيس الكهرباء والتيار الخفيف',d:'بنحدد مع العميل مكان كل بريزة ومفتاح ونقطة نور وتكييف، وبعدين نعمل المسارات في الحيطة والسقف لحد لوحة التوزيع.',dur:'7 إلى 10 أيام',
   legend:[['#f28a1d','خراطيم ومسارات'],['#2d5fa8','علب'],['#9aa1a8','لوحة الكهرباء']],
-  q:[['نقط بريزة','نقطة','sock'],['نقط مفاتيح','نقطة','sw'],['نقط إضاءة','نقطة','light']]},
- {ic:'🚰',t:'تأسيس السباكة',d:'مواسير التغذية (سخن وبارد) والصرف لكل حمام والمطبخ، والمحابس، وصرف التكييف، قبل ما الحيطة تتقفل.',
-  L:[['التأسيس',['مسارات المواسير','المحابس','الأكواع والتيهات (T)','ماكينة اللحام','أنواع المواسير وأقطارها','البيبة','خزانات المياه أعلى السطح','صرف التكييف']]],
-  legend:[['#2f7de1','مياه باردة'],['#d9412b','مياه سخنة'],['#8c9196','صرف'],['#f4f4f2','صرف تكييف']],
-  q:[['نقط سباكة','نقطة','plumb']]},
- {ic:'🧰',t:'المحارة',d:'بنقفل على التأسيس ونسوّي الحيطان: بؤج وأوتار وطرطشة وبطانة لحد ما الحيطة تبقى مستوية وجاهزة للتشطيب.',
-  L:[['طريقة العمل والاستلام',['الدراع (القدة) على الأوتار','تأكيس وتربيع الزوايا']],['الماتريال',['الأسمنت','الرمل','التشوين','المياه','مواد كيماوية (إضافات)']]],
-  q:[['محارة حيطان (جوه + الواجهة، تقريبي)','م²','plaster']]},
- {ic:'🔲',t:'السيراميك والأرضيات',d:'أرضيات الشقة، وحيطان وأرضيات الحمامات والمطبخ سيراميك أو بورسلين حسب اختيارك.',
-  L:[['السيراميك',['الماتريال','أنواع السيراميك (سيراميك / بورسلين)','فئات السيراميك (فرز أول / فرز تاني)','حوائط وأرضيات','الإيبوكسي']]],
-  q:[['أرضيات الشقة','م²','dryFloor'],['أرضيات حمامات ومطبخ','م²','wetFloor'],['حوائط الحمامات','م²','wetWall']]},
- {ic:'🪟',t:'الأبواب والشبابيك',d:'تركيب الشبابيك والأبواب.',
-  L:[['الأنواع',['خشب','ألوميتال','حديد','مصفّح']],['قبل التركيب',['المقاسات','الأشكال']]],
-  q:[['شبابيك','م²','winA'],['أبواب داخلية','باب','doors']]},
- {ic:'🎨',t:'الدهانات',d:'معجون وصنفرة وطبقات الدهان لحد اللون النهائي اللي اخترته.',
-  L:[['الدهانات',['الماتريال','المعجون','الإكسسوارات اللي بتتعمل بيها الطبقات (سكينة، رولة، بخاخ، صنفرة)']]],
+  L:[['الخطوات بالترتيب',['توقيع أماكن النقط على الحيطة مع العميل','تجليخ المسارات في الحيطة','تركيب الخراطيم والعلب','سحب السلك بالألوان (فاز، نيوترال، أرضي)','تركيب لوحة التوزيع وتقسيم الدواير','التيار الخفيف: نت، دش، تليفون، إنتركم، كاميرات، سماعات']],
+   ['الخامات',['خراطيم 16 و 20 مم وعلب','سلك 1.5 لـ 2 مم للإنارة','سلك 3 مم للبرايز','سلك 4 لـ 6 مم للتكييف والسخان والفرن','كابل رئيسي للوحة','لوحة وقواطع (بريكرات) وقاطع تسريب أرضي','كابلات نت ودش وتليفون']],
+   ['الاستلام (بنتأكد من إيه)',['كل دايرة ليها قاطع لوحدها','مقطع السلك مناسب للحمل','الارتفاعات: البريزة 30 سم، المفتاح 110 سم، بريزة التكييف 2.20 م','اختبار الأرضي والعزل','تصوير المسارات قبل المحارة علشان نعرف مكانها بعدين']]],
+  q:[['نقط بريزة','نقطة','sock'],['نقط مفاتيح','نقطة','sw'],['نقط إضاءة','نقطة','light'],['نقط تكييف وسخان','نقطة','acPow'],['نقط تيار خفيف','نقطة','lowc'],['لوحة توزيع','لوحة','board']]},
+ {ic:'🚰',t:'تأسيس السباكة',d:'مواسير التغذية (سخن وبارد) والصرف لكل حمام والمطبخ، والمحابس، قبل ما الحيطة تتقفل.',dur:'5 إلى 7 أيام',
+  legend:[['#2f7de1','مياه باردة'],['#d9412b','مياه سخنة'],['#8c9196','صرف'],['#a8acb0','محابس وصفايات']],
+  L:[['الخطوات بالترتيب',['تحديد أماكن الأجهزة: قاعدة، حوض، شاور أو بانيو، غسالة، سخان، حوض المطبخ','مسارات التغذية سخن وبارد من المحبس الرئيسي','لحام مواسير PPR بماكينة اللحام','محبس لكل حمام ومطبخ','الصرف PVC بميول من 1 لـ 2%','الصفايات والبيبة (الجورة)','اختبار الضغط قبل ما نقفل']],
+   ['الخامات',['مواسير PPR مقاس 20 و 25 مم للتغذية','مواسير صرف PVC: 2 بوصة للأحواض والشاور، و 4 بوصة للقاعدة','أكواع وتيهات وجلب','محابس رئيسية ومحابس زاوية','خلاط دفن للشاور','صفايات أرضية']],
+   ['الاستلام (بنتأكد من إيه)',['اختبار ضغط المواسير 24 ساعة من غير ما الضغط ينزل','ميول الصرف صح','أماكن المخارج بالمقاس من الرسمة','خزانات المية فوق السطح وخط التغذية سليم']]],
+  q:[['نقط سباكة (تغذية وصرف)','نقطة','plumb'],['نقط سخانات','نقطة','heat']]},
+ {ic:'❄️',t:'تأسيس التكييف',d:'مواسير النحاس والصرف والكهرباء لكل تكييف، من مكان الوحدة الداخلية لحد الخارجية.',dur:'2 إلى 3 أيام',
+  legend:[['#b8733a','مواسير نحاس'],['#f4f4f2','صرف التكييف']],
+  L:[['الخطوات بالترتيب',['تحديد مكان الوحدة الداخلية والخارجية','تمديد مواسير النحاس معزولة جوه الحيطة أو السقف','صرف التكييف لأقرب صرف بميول','خط كهرباء مستقل لكل جهاز','فتحة في الحيطة الخارجية']],
+   ['الخامات',['نحاس 1/4 و 3/8 أو 1/2 و 5/8 حسب قدرة الجهاز','عازل أرمافلكس','ماسورة صرف 3/4 بوصة','كابل التكييف']],
+   ['الاستلام (بنتأكد من إيه)',['اختبار النحاس بالنيتروجين','أطراف النحاس مقفولة لحد التركيب','الصرف بينزل من غير ما يقف']]],
+  q:[['تأسيس تكييف','جهاز','acN'],['مواسير نحاس (تقريبي)','م.ط','acCu']]},
+ {ic:'🧰',t:'المحارة',d:'بنقفل على التأسيس ونسوّي الحيطان والأسقف لحد ما تبقى مستوية ومربعة وجاهزة للتشطيب.',dur:'2 إلى 3 أسابيع',
+  L:[['الخطوات بالترتيب',['رش الحيطان بالمية','شبك على الخراطيم وعلى اتصال الخرسانة بالطوب، وزوايا على الأكتاف','الطرطشة','البؤج والأوتار بالميزان','البطانة','الظهارة: ناعمة للدهان، وخشنة في الحمامات والمطبخ تحت السيراميك','المعالجة بالمية 7 أيام']],
+   ['الخامات',['أسمنت','رمل','مية','شبك مجلفن','زوايا ألومنيوم أو PVC','إضافات كيماوية (مانع شروخ ومادة لاصقة)']],
+   ['الاستلام (بنتأكد من إيه)',['القدة (الدراع) 2 لـ 3 متر على الحيطة والفرق مش أكتر من 3 مم','تربيع الزوايا 90 درجة','الأكتاف (التأكيس) مستقيمة','مفيش شروخ ولا تطبيل لما نخبط على الحيطة']]],
+  q:[['محارة حيطان (جوه + الواجهة، تقريبي)','م²','plaster'],['محارة أسقف','م²','ceil']]},
+ {ic:'💧',t:'العزل',d:'عزل الحمامات والمطبخ ضد المية قبل السيراميك، علشان مفيش أي رشح للجيران أو في الحيطان.',dur:'3 إلى 4 أيام',
+  legend:[['#2a2a2c','طبقة العزل']],
+  L:[['الخطوات بالترتيب',['تنظيف الأرضية والحيطان','دهان برايمر','عزل الأرضية وطلوع على الحيطة 30 سم، وفي الشاور لحد 1.80 م','تدعيم الأركان وحوالين الصفايات والمواسير','اختبار الغمر بالمية 48 ساعة','طبقة حماية قبل السيراميك']],
+   ['الخامات',['عزل أسمنتي (مكونين) أو بيتومين أو لفائف ممبرين','برايمر','شبك فيبر للأركان']],
+   ['الاستلام (بنتأكد من إيه)',['مفيش أي رشح تحت بعد 48 ساعة غمر','الطبقات متقاطعة ومفيش أماكن ناقصة']]],
+  q:[['عزل حمامات ومطبخ','م²','iso']]},
+ {ic:'🔲',t:'الأرضيات والسيراميك',d:'أرضيات الشقة، وحيطان وأرضيات الحمامات والمطبخ، سيراميك أو بورسلين أو رخام حسب اختيارك.',dur:'2 إلى 3 أسابيع',
+  L:[['الخطوات بالترتيب',['ضبط المناسيب بالليزر','الأرضيات: رملة ومونة وبلاط، أو لاصق للبورسلين','حيطان الحمامات والمطبخ','الوزرة (النعلات)','عتب الرخام عند الأبواب','الترويب (العراميس) إيبوكسي أو أسمنتي']],
+   ['الخامات',['سيراميك أو بورسلين أو رخام أو جرانيت','فرز أول أو فرز تاني','لاصق سيراميك','رمل وأسمنت','صلبان فواصل ومشابك تسوية','ترويبة أو إيبوكسي']],
+   ['الاستلام (بنتأكد من إيه)',['الميزان والمستوى في كل حتة','العراميس متساوية ومستقيمة','مفيش تطبيل لما نخبط بمطرقة كاوتش','ميول الحمام ناحية الصفاية','القص نضيف حوالين البرايز والمواسير']]],
+  q:[['أرضيات الشقة','م²','dryFloor'],['أرضيات حمامات ومطبخ','م²','wetFloor'],['حوائط الحمامات','م²','wetWall'],['وزرة','م.ط','skirt'],['عتب رخام','عتبة','thr']]},
+ {ic:'🏛',t:'الجبس بورد والأسقف',d:'الأسقف المعلقة وبيت النور المخفي والسبوتات اللي بتدي الشقة شكلها.',dur:'1 إلى 2 أسبوع',
+  legend:[['#f7f6f3','جبس بورد'],['#fff1cc','إضاءة مخفية']],
+  L:[['الخطوات بالترتيب',['تصميم السقف مع توزيع الإضاءة','تركيب القطاعات المعدن','ألواح الجبس بورد (أخضر مقاوم للرطوبة في الحمامات)','بيت النور المخفي وفتحات السبوتات','شريط ومعجون على الوصلات','الكرانيش']],
+   ['الخامات',['ألواح جبس بورد 12.5 مم','قطاعات مجلفنة','مسامير وشريط فيبر','معجون جبس']],
+   ['الاستلام (بنتأكد من إيه)',['السقف مستوي','الوصلات مش باينة','أماكن السبوتات مظبوطة على التصميم']]],
+  q:[['جبس بورد سقف (تقريبي)','م²','gypA'],['بيت نور وكرانيش','م.ط','gypL']]},
+ {ic:'🪟',t:'الأبواب والشبابيك',d:'الشبابيك الألوميتال وباب الشقة المصفح والأبواب الداخلية.',dur:'1 إلى 2 أسبوع (التصنيع بيتطلب قبلها)',
+  L:[['الخطوات بالترتيب',['رفع المقاسات بعد المحارة','تركيب الحلوق','الشبابيك الألوميتال بالزجاج والسلك','باب الشقة المصفح','الأبواب الداخلية','الكوالين والمقابض']],
+   ['الأنواع',['خشب (زان، موسكي، HDF)','ألوميتال (زجاج سنجل أو دبل)','حديد','مصفّح']],
+   ['الاستلام (بنتأكد من إيه)',['الفتح والقفل سلس','الحلق مظبوط بالميزان','مفيش مية بتدخل من الشباك','السيليكون والكاوتش متركبين كويس']]],
+  q:[['شبابيك ألوميتال','م²','winA'],['أبواب داخلية','باب','doors'],['باب الشقة','باب','entry']]},
+ {ic:'🎨',t:'الدهانات',d:'سيلر ومعجون وصنفرة وطبقات الدهان لحد اللون النهائي اللي اخترته.',dur:'2 إلى 3 أسابيع',
+  L:[['الخطوات بالترتيب',['تنظيف الحيطة','سيلر','معجون سكينتين أو تلاتة','صنفرة بين كل طبقة','أساس (برايمر)','وشين لون']],
+   ['الخامات',['سيلر مائي','معجون','ورق صنفرة','دهان بلاستيك (مطفي أو ساتان)','أدوات: سكينة، رولة، فرشة، بخاخ']],
+   ['الاستلام (بنتأكد من إيه)',['كشاف على الحيطة ميبانش أي تموج','اللون موحد ومفيش بقع','الحواف نضيفة عند السقف والوزرة']]],
   q:[['دهانات حيطان وأسقف','م²','paint']]},
- {ic:'🚿',t:'التركيبات (كهرباء وسباكة ومطبخ)',d:'تشطيب الكهرباء والسباكة: المفاتيح والإضاءة، والأطقم الصحية، والمطبخ والدواليب.',
-  L:[['كهرباء',['المفاتيح','البرايز','الأباليك','السماعات','النجف','الأوامر الصوتية (سمارت هوم)','السبوتات (صغير / كبير)']],['سباكة',['البانيو','القاعدة','الإكسسوارات','الخلاطات','الحوض (المقاسات تفرق)','كابينة الشاور']]],
-  q:[['أطقم حمامات','حمام','baths'],['تركيب مفاتيح وبرايز','نقطة','elec']]},
- {ic:'🛋',t:'الفرش',d:'ودي شقتك متفرشة بالشكل النهائي.',L:[],q:[['قطع فرش (تقريبي)','قطعة','furn']]}];
+ {ic:'🚿',t:'التركيبات (كهرباء وسباكة وتكييف)',d:'المفاتيح والإضاءة، والأطقم الصحية والخلاطات، وتركيب التكييفات وتشغيلها.',dur:'1 إلى 2 أسبوع',
+  L:[['كهرباء',['المفاتيح والبرايز','النجف والأباليك والسبوتات','السماعات','الأوامر الصوتية (سمارت هوم)']],
+   ['سباكة',['القاعدة','الحوض (المقاسات تفرق)','الخلاطات','الشاور أو الكابينة أو البانيو','السخانات','إكسسوارات الحمام']],
+   ['الاستلام (بنتأكد من إيه)',['كل نقطة كهرباء شغالة وكل قاطع على دايرته','مفيش تسريب تحت الأحواض','الطرد والضغط كويسين','التكييف بيبرد والصرف شغال']]],
+  q:[['تركيب نقط كهرباء','نقطة','elec'],['وحدات إضاءة','وحدة','light2'],['أطقم حمامات','حمام','baths'],['خلاطات','خلاط','mix'],['تركيب تكييف','جهاز','acN']]},
+ {ic:'🪚',t:'المطابخ والدواليب',d:'تصنيع وتركيب المطبخ والدواليب على المقاس.',dur:'3 إلى 4 أسابيع تصنيع وأسبوع تركيب',
+  L:[['الخطوات بالترتيب',['رفع المقاسات بعد السيراميك','التصميم واختيار الخامات','التصنيع','تركيب الوحدات والرخامة والأجهزة']],
+   ['الخامات',['MDF أو كونتر','تشطيب HPL أو أكريليك أو لاكيه','مفصلات هيدروليك ومجاري','رخامة أو كوارتز']],
+   ['الاستلام (بنتأكد من إيه)',['الوحدات بالميزان','الأبواب متساوية','المجاري والمفصلات ناعمة','مفيش فراغات عند الحيطة']]],
+  q:[['مطبخ (وحدات سفلية)','م.ط','kitL'],['دواليب','م.ط','wardL']]},
+ {ic:'🛋',t:'الفرش والتسليم',d:'ودي شقتك متفرشة بالشكل النهائي وجاهزة للسكن.',dur:'1 إلى 2 أسبوع',
+  L:[['الخطوات',['الأثاث','الستاير','السجاد والإكسسوارات والنباتات','تنظيف نهائي','التسليم وتجربة كل حاجة مع العميل']]],
+  q:[['قطع فرش (تقريبي)','قطعة','furn'],['ستاير','م.ط','curt']]}];
+
 // ---------- what is visible at each stage ----------
 const KIT=['kbase','kupper','tall'],SAN=['wc','basin','shower','washer'];
 const itemGroups=root.children.filter(o=>o.userData&&o.userData.kind==='item');
 let stage=STG_FINAL,stgAnim=[];const finFloor={m:fl.material};
-function want(o){const t=o.userData.t;if(SAN.includes(t)||KIT.includes(t)||t==='ward')return stage>=7;return stage>=8;}
+function want(o){const t=o.userData.t;if(SAN.includes(t))return stage>=10;if(KIT.includes(t)||t==='ward')return stage>=11;return stage>=12;}
 function grow(o,delay=0){if(o.visible)return;o.visible=true;o.scale.y=.001;stgAnim.push({o,t:-delay,d:.55});}
 function vis(o,v,anim,delay){if(v&&!o.visible&&anim)grow(o,delay);else{o.visible=v;if(v)o.scale.y=1;}}
 function setCut(v){cut=v;$('cut').classList.toggle('on',v);if(mode!=='walk')cutPlane.constant=v?CUT:100;}
-function setStage(i,anim=true){i=Math.max(0,Math.min(STG_FINAL,i));stage=i;stgAnim=[];if(document.body.classList.contains('stg'))setCut(i>1);
- const wm=i<3?SM.brick:i<6?SM.plaster:C.wall;wallMeshes.forEach(m=>m.material=wm);
- if(fl.material!==SM.slab)finFloor.m=fl.material;fl.material=i<4?SM.slab:finFloor.m;
- glassMeshes.forEach(m=>m.visible=i>=5);vis(winG,i>=5,anim);
- vis(elecRun,i>=1&&i<3,anim);vis(elecBox,i>=1&&i<7,anim);vis(elecFin,i>=7,anim);
- vis(plRun,i===2,anim);vis(plStub,i>=2&&i<7,anim);vis(tileG,i>=4,anim);
+const FULLH=[0,1,3,7];
+function setStage(i,anim=true){i=Math.max(0,Math.min(STG_FINAL,i));stage=i;stgAnim=[];if(document.body.classList.contains('stg'))setCut(!FULLH.includes(i));
+ const wm=i<4?SM.brick:i<9?SM.plaster:C.wall;wallMeshes.forEach(m=>m.material=wm);
+ if(fl.material!==SM.slab)finFloor.m=fl.material;fl.material=i<6?SM.slab:finFloor.m;
+ glassMeshes.forEach(m=>m.visible=i>=8);vis(winG,i>=8,anim);
+ vis(elecRun,i===1,anim);vis(elecBox,i>=1&&i<10,anim);vis(elecFin,i>=10,anim);
+ vis(plRun,i===2,anim);vis(plStub,i>=2&&i<10,anim);vis(acRun,i===3,anim);vis(acUnit,i>=10,anim);
+ vis(isoG,i===5,anim);vis(tileG,i>=6,anim);vis(gypG,i>=7,anim);
  let k=0;itemGroups.forEach(o=>{const v=want(o);vis(o,v,anim,v&&!o.visible?(k++)*.03:0);});
- if(b2Root)b2Root.visible=i>=8;tvG.visible=i>=8;
+ if(b2Root)b2Root.visible=i>=12;tvG.visible=i>=12;
  renderStage();}
-function stageStep(dt){if(b2Root&&b2Root.visible!==(stage>=8))b2Root.visible=stage>=8;
+function stageStep(dt){if(b2Root&&b2Root.visible!==(stage>=12))b2Root.visible=stage>=12;
  if(!stgAnim.length)return;stgAnim=stgAnim.filter(a=>{a.t+=dt;const k=Math.max(0,Math.min(1,a.t/a.d));a.o.scale.y=Math.max(.001,1-Math.pow(1-k,3));return k<1;});}
 // ---------- prices (saved on this device) ----------
 let PR={};try{PR=JSON.parse(localStorage.getItem('nexus_prices')||'{}');}catch(e){}
@@ -664,7 +731,7 @@ function stCost(i){return STAGES[i].q.reduce((s,[,,k])=>s+(+PR[k]||0)*qv(k),0);}
 function renderStage(){const s=STAGES[stage];
  $('schips').innerHTML=STAGES.map((x,i)=>'<button data-i="'+i+'" class="'+(i===stage?'on':i<stage?'done':'')+'"><span>'+x.ic+'</span>'+(i+1)+'. '+x.t+'</button>').join('');
  const c=$('schips').children[stage];if(c)c.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});
- let h='<div class="stt">'+s.ic+' المرحلة '+(stage+1)+' من '+STAGES.length+': '+s.t+'</div><div class="std">'+s.d+'</div>';
+ let h='<div class="stt">'+s.ic+' المرحلة '+(stage+1)+' من '+STAGES.length+': '+s.t+'</div><div class="std">'+s.d+'</div>'+(s.dur?'<div class="sdur">⏱ المدة التقريبية: '+s.dur+'</div>':'');
  if(s.legend)h+='<div class="leg">'+s.legend.map(([c,t])=>'<span><i style="background:'+c+'"></i>'+t+'</span>').join('')+'</div>';
  s.L.forEach(([t,l])=>{h+='<h4>'+t+'</h4><ul>'+l.map(x=>'<li>'+x+'</li>').join('')+'</ul>';});
  h+='<h4>الكميات والتكلفة <small>(الكميات محسوبة من الرسمة وتقدر تعدّلها)</small></h4><table class="qt"><tr><th>البند</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr>';
