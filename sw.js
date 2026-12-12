@@ -1,4 +1,4 @@
-const CACHE='nexus3d-v8';
+const CACHE='nexus3d-v10';
 const FILES=['./','./index.html','./manifest.webmanifest','./logo.jpg','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./apple-touch-icon.png',
  './bedroom2_model.js','./lib/three.module.js','./lib/controls/OrbitControls.js','./lib/loaders/GLTFLoader.js','./lib/utils/BufferGeometryUtils.js','./lib/RoomEnvironment.js','./audio/s00.mp3','./audio/s01.mp3','./audio/s02.mp3','./audio/s03.mp3','./audio/s04.mp3','./audio/s05.mp3','./audio/s06.mp3','./audio/s07.mp3','./audio/s08.mp3','./audio/s09.mp3','./audio/s10.mp3','./audio/s11.mp3','./audio/s12.mp3'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));});
