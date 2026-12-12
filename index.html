@@ -52,12 +52,28 @@ canvas{display:block;touch-action:none}
 .panel.min>:not(.phead){display:none!important}.panel.min .phead{border:0;margin-bottom:-4px}
 #hint{position:fixed;top:64px;right:12px;color:#556;font-size:12px;max-width:60vw}
 #cap{bottom:80px!important}
+#sbar{position:fixed;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom));display:none;gap:8px;align-items:center;padding:7px 10px;background:#0f1424eb;z-index:3}
+#schips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1}#schips::-webkit-scrollbar{display:none}
+#schips button{flex:none;border:0;border-radius:18px;padding:7px 12px;background:#262d42;color:#aab3c8;font-size:13px;white-space:nowrap;cursor:pointer}
+#schips button span{margin-inline-end:4px}#schips button.done{background:#3a4867;color:#fff}#schips button.on{background:#c8a24a;color:#111;font-weight:700}
+#splay{flex:none;border:0;border-radius:10px;padding:8px 12px;background:#25d366;color:#fff;font-size:13px;cursor:pointer;white-space:nowrap}
+#spanel{max-height:min(46vh,520px);overflow-y:auto;width:min(94vw,460px);box-sizing:border-box;bottom:122px}
+#spanel.dock{max-height:calc(100vh - 210px)}
+.stt{font-weight:700;font-size:16px;color:#0f1424}.std{font-size:14px;color:#444;line-height:1.7;margin:4px 0 2px}
+#spanel h4 small{font-weight:400;color:#999}
+#spanel ul{margin:0;padding-inline-start:20px;font-size:13.5px;line-height:1.8}
+.leg{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;margin:6px 0}.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:4px;vertical-align:middle;border:1px solid #0002}
+.qt{width:100%;border-collapse:collapse;font-size:12.5px}.qt th{color:#777;font-weight:600}.qt th,.qt td{border-bottom:1px solid #eee;padding:4px 3px;text-align:right}
+.qt input{width:62px;border:1px solid #ddd;border-radius:6px;padding:3px 4px;font-size:12.5px}
+.tot{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:13px;background:#f6f3ec;border-radius:10px;padding:8px}
+#spanel .sw button:disabled{opacity:.4}
+body.stg #waf{bottom:128px}body.stg #hint{display:none}
 </style>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
 </head>
 <body>
 <div id="brand"><div id="logo">LOGO</div><div><div id="bname"></div><div id="btag"></div></div></div>
-<nav id="ui"><button id="persp">🏠 الشقة</button><button id="top">⬆ من فوق</button><button id="b2">🛏 أوضة 2</button><button id="walk">🚶 اتمشى جوه</button><button id="tour">▶ جولة</button><button id="meas">📏 قياس</button><button id="matb">🎨 خامات</button><button id="cut" class="on">✂ حيطان مقصوصة</button><button id="lab" class="on">🏷 الأسماء</button><button id="night">🌙 ليل</button><button id="inst">📲 نزّله كتطبيق</button></nav>
+<nav id="ui"><button id="persp">🏠 الشقة</button><button id="stg">🧱 مراحل التشطيب</button><button id="top">⬆ من فوق</button><button id="b2">🛏 أوضة 2</button><button id="walk">🚶 اتمشى جوه</button><button id="tour">▶ جولة</button><button id="meas">📏 قياس</button><button id="matb">🎨 خامات</button><button id="cut" class="on">✂ حيطان مقصوصة</button><button id="lab" class="on">🏷 الأسماء</button><button id="night">🌙 ليل</button><button id="inst">📲 نزّله كتطبيق</button></nav>
 <div class="panel" id="mpanel" style="width:min(94vw,560px);max-height:calc(100vh - 160px);overflow-y:auto;box-sizing:border-box">
 <div class="tabs" id="mtabs"></div>
 <div id="mtype"></div>
@@ -68,6 +84,8 @@ canvas{display:block;touch-action:none}
 <div id="msel" style="font-size:12px;color:#2f6fde;margin-top:6px;min-height:16px"></div>
 <div style="margin-top:8px;display:flex;gap:8px"><button id="ba" style="flex:1;border:0;border-radius:10px;padding:9px;background:#222;color:#fff;font-size:14px">قبل / بعد</button><button id="mclose" style="border:0;border-radius:10px;padding:9px 14px;background:#eee">تم</button></div></div>
 <div class="panel" id="qpanel"><div class="sw"><button id="qdim" class="on">أبعاد قطعة (دوس عليها)</button><button id="qtape">شريط قياس (نقطتين)</button><button id="qclear">مسح</button></div></div>
+<div id="sbar"><button id="splay">▶ اعرض كل المراحل</button><div id="schips"></div></div>
+<div class="panel" id="spanel"><div id="sbody"></div></div>
 <div id="info"></div>
 <div id="joy"><div id="knob"></div></div>
 <button id="waf" title="واتساب"><svg width="30" height="30" viewBox="0 0 32 32"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6c-2 0-3.9-.5-5.6-1.5l-.4-.2-3.9 1 1-3.8-.2-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.8.9 3.9.8a3.3 3.3 0 0 0 2.1-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.2-.3-.3-.7-.4z"/></svg></button>
@@ -279,7 +297,7 @@ function buildQ(f){const Q=[{k:'wait',dur:f.delay}],T=f.w;Q.push({k:'place',a:T[
   else if(w.stand){Q.push({k:'turn',to:FACE[w.face],dur:.45,cap:f.cap});Q.push({k:'cook',dur:1e9});}}
  Q.push({k:'rest',dur:1e9});return Q;}
 const people=S.family.map(f=>({f,P:makePerson(f)}));
-function startTour(){touring=true;tourT=0;userMoved=false;controls.enabled=true;cut=true;cutPlane.constant=CUT;$('cut').classList.add('on');setTV(false);
+function startTour(){if(document.body.classList.contains('stg'))stagesOn(false);touring=true;tourT=0;userMoved=false;controls.enabled=true;cut=true;cutPlane.constant=CUT;$('cut').classList.add('on');setTV(false);
  labels.forEach(s=>s.visible=false);$('lab').classList.remove('on');$('tour').textContent='■ وقف الجولة';
  agents=people.map(({f,P})=>({f,P,Q:buildQ(f),cur:null,tt:0,ph:0,sitK:0,sitH:.45}));agents.forEach(next);
  const e=S.family[0].w[1].p;controls.target.set(e[0]-cx,0,e[1]-cz-2.5);camera.position.set(e[0]-cx-6,9,e[1]-cz+5);setCap('العيلة داخلة الشقة');}
@@ -326,7 +344,7 @@ $('brand').onclick=()=>$('about').style.display='flex';$('aclose').onclick=()=>$
 $('about').onclick=e=>{if(e.target.id==='about')$('about').style.display='none';};
 // ---- modes ----
 let mode='orbit';const modeBtns={walk:'walk',meas:'meas',matb:'mat'};
-function setMode(m){if(mode==='walk'&&m!=='walk')exitWalk();mode=m;for(const [id,v] of Object.entries(modeBtns))$(id).classList.toggle('on',mode===v);
+function setMode(m){if(m==='mat'&&document.body.classList.contains('stg'))stagesOn(false);if(mode==='walk'&&m!=='walk')exitWalk();mode=m;for(const [id,v] of Object.entries(modeBtns))$(id).classList.toggle('on',mode===v);
  $('qpanel').style.display=mode==='meas'?'block':'none';$('mpanel').style.display=mode==='mat'?'block':'none';if(mode!=='meas')clearTape();if(mode!=='mat'){single=false;selMeshes=null;$('mone').classList.remove('on');$('msel').textContent='';}if(mode==='walk')enterWalk();viewOff();}
 $('walk').onclick=()=>setMode(mode==='walk'?'orbit':'walk');$('meas').onclick=()=>setMode(mode==='meas'?'orbit':'meas');$('matb').onclick=()=>setMode(mode==='mat'?'orbit':'mat');
 $('mclose').onclick=()=>setMode('orbit');
@@ -393,7 +411,7 @@ const B2N=[[/^(ward|door\d*$|upper_body|plinth|trim|Torus|Cylinder|hbar|strip|sh
 const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let tapeA=null;const tapeG=new THREE.Group();scene.add(tapeG);
 const cm=v=>Math.round(v*100);
 function pick(e){const r=renderer.domElement.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,camera);
- const lim=cutPlane.constant;return ray.intersectObjects(root.children,true).filter(h=>h.object.visible&&h.point.y<=lim+.001&&h.object.isMesh&&!h.object.userData.noClip&&h.object.material!==C.glass)[0];}
+ const lim=cutPlane.constant;return ray.intersectObjects(root.children,true).filter(h=>visDeep(h.object)&&h.point.y<=lim+.001&&h.object.isMesh&&!h.object.userData.noClip&&h.object.material!==C.glass)[0];}
 function bboxOf(objs){const b=new THREE.Box3();objs.forEach(o=>b.expandByObject(o));return b;}
 function measureHit(h){let o=h.object,b,name;
  if(o.userData.b2){const nm=o.name;const r=B2N.find(([re])=>re.test(nm));if(r){const grp=[];b2Root.traverse(q=>{if(q.isMesh&&r[0].test(q.name))grp.push(q);});b=bboxOf(grp);name=r[1];}else{b=bboxOf([o]);name='قطعة';}}
@@ -456,7 +474,7 @@ function setupPanel(id,title){const p=$(id);const h=document.createElement('div'
  const up=()=>{d=null;h.style.cursor='grab';};h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up);}
 setupPanel('mpanel','الألوان والخامات');setupPanel('qpanel','القياس');
 // keep the apartment centred in the free space next to a docked panel
-function viewOff(){let pw=0;for(const id of ['mpanel','qpanel']){const p=$(id);if(p.style.display==='block'&&p.classList.contains('dock')&&!p.classList.contains('min'))pw=Math.max(pw,p.offsetWidth+24);}
+function viewOff(){let pw=0;for(const id of ['mpanel','qpanel','spanel']){const p=$(id);if(p.style.display==='block'&&p.classList.contains('dock')&&!p.classList.contains('min'))pw=Math.max(pw,p.offsetWidth+24);}
  if(pw&&isDesk())camera.setViewOffset(innerWidth,innerHeight,-pw/2,0,innerWidth,innerHeight);else camera.clearViewOffset();}
 
 // ---- install as an app (PWA) ----
@@ -485,8 +503,193 @@ function dayNight(dt){const goal=night?1:0;if(Math.abs(dn-goal)<.001&&dn===goal)
  const ei=L(1,.12);scene.traverse(o=>{if(o.isMesh)[].concat(o.material).forEach(m=>{if('envMapIntensity' in m)m.envMapIntensity=ei;});});lampM.emissiveIntensity=L(DAY.lamp,NIGHT.lamp);B2M.glow.color.copy(DAY.glow).lerp(NIGHT.glow,k);
  C.glass.color.copy(DAY.glass).lerp(NIGHT.glass,k);roomLights.forEach(p=>p.intensity=L(DAY.pl,NIGHT.pl));renderer.toneMappingExposure=L(DAY.exp,NIGHT.exp);
  $('hint').style.color=k>.5?'#ccd':'#556';}
+// ================= finishing stages: from red brick to fully furnished =================
+const STG_FINAL=8;
+const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+// --- textures for the site stages ---
+const TXS={
+ brick:cnv(512,(x,n)=>{x.fillStyle='#b9ab98';x.fillRect(0,0,n,n);const rows=13,rh=n/rows,bw=n/4,j=4;
+  for(let r=0;r<rows;r++){const off=r%2?bw/2:0;for(let c=-1;c<5;c++){const v=rnd(-18,18);x.fillStyle=`rgb(${168+v|0},${74+v*.6|0},${50+v*.4|0})`;x.fillRect(c*bw+off+j/2,r*rh+j/2,bw-j,rh-j);
+   for(let k=0;k<14;k++){x.fillStyle=`rgba(${rnd(0,1)>.5?'60,20,10':'230,150,110'},${rnd(.05,.18)})`;x.fillRect(c*bw+off+rnd(2,bw-6),r*rh+rnd(2,rh-5),rnd(2,6),rnd(1,3));}}}}),
+ plaster:cnv(256,(x,n)=>{x.fillStyle='#aaa59c';x.fillRect(0,0,n,n);for(let i=0;i<6000;i++){const v=rnd(140,200)|0;x.fillStyle=`rgba(${v},${v-4},${v-10},.35)`;x.fillRect(rnd(0,n),rnd(0,n),rnd(1,3),rnd(1,3));}}),
+ slab:cnv(256,(x,n)=>{x.fillStyle='#8f8c86';x.fillRect(0,0,n,n);for(let i=0;i<7000;i++){const v=rnd(100,175)|0;x.fillStyle=`rgba(${v},${v},${v-6},.35)`;x.fillRect(rnd(0,n),rnd(0,n),rnd(1,3),rnd(1,3));}}),
+ wtile:cnv(256,(x,n)=>{x.fillStyle='#eeece8';x.fillRect(0,0,n,n);for(let i=0;i<1500;i++){x.fillStyle=`rgba(200,195,190,${rnd(0,.25)})`;x.fillRect(rnd(0,n),rnd(0,n),2,2);}x.fillStyle='#b9b6b0';x.fillRect(0,0,n,2);x.fillRect(0,n/2,n,2);x.fillRect(0,0,2,n);}),
+};
+TXS.wtile.repeat.set(1/.6,1/.6);
+const SM0={brick:new THREE.MeshStandardMaterial({map:TXS.brick,roughness:.95,side:THREE.DoubleSide}),
+ plaster:new THREE.MeshStandardMaterial({map:TXS.plaster,roughness:1,side:THREE.DoubleSide}),
+ slab:new THREE.MeshStandardMaterial({map:TXS.slab,roughness:.95}),
+ wtile:new THREE.MeshStandardMaterial({map:TXS.wtile,roughness:.25}),
+ conduit:mat('#f28a1d',{roughness:.6}),ebox:mat('#2d5fa8',{roughness:.6}),board:mat('#9aa1a8',{metalness:.3,roughness:.5}),
+ plate:mat('#fafafa',{roughness:.3}),cold:mat('#2f7de1',{roughness:.45}),hot:mat('#d9412b',{roughness:.45}),drain:mat('#8c9196',{roughness:.6}),
+ acd:mat('#f4f4f2',{roughness:.5}),valve:C.steel,frame:mat('#3c4147',{metalness:.5,roughness:.45}),tank:mat('#2b2f36',{roughness:.6})};const SM=SM0;['brick','plaster','wtile'].forEach(k=>SM[k].clippingPlanes=[cutPlane]);
+// wall/blocks meshes
+const wallMeshes=[],glassMeshes=[];root.children.forEach(o=>{if(!o.isMesh)return;if(o.material===C.wall)wallMeshes.push(o);else if(o.material===C.glass)glassMeshes.push(o);});
+wallMeshes.forEach(m=>{if(m.geometry.type==='BoxGeometry'){m.geometry.deleteAttribute('uv');boxUV(m.geometry,1);}});
+// --- raycast helpers (root-local coordinates) ---
+root.updateMatrixWorld(true);
+const rc=new THREE.Raycaster();const hitList=[...wallMeshes,...glassMeshes];
+function castL(px,y,pz,dx,dz,max=7){const o=root.localToWorld(V3(px,y,pz));rc.set(o,V3(dx,0,dz));rc.far=max;const h=rc.intersectObjects(hitList,false)[0];if(!h)return null;return {d:h.distance,p:root.worldToLocal(h.point.clone()),glass:h.object.material===C.glass};}
+const DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
+// room rectangles from the room label points
+const ROOMS=S.labels.map(l=>{const [px,pz]=l.p;const R={t:l.t,c:l.p,hits:[]};
+ for(const [dx,dz] of DIRS){let best=null;for(const o of [-.5,0,.5]){const h=castL(px+(dz?o:0),.5,pz+(dx?o:0),dx,dz);if(h&&(!best||h.d<best.d))best=h;}R.hits.push(best);}
+ const [e,w,s,n]=R.hits;R.x0=w?w.p.x:px-1.5;R.x1=e?e.p.x:px+1.5;R.z0=n?n.p.z:pz-1.5;R.z1=s?s.p.z:pz+1.5;return R;});
+const isWet=t=>/حمام|المطبخ/.test(t),isBath=t=>/حمام/.test(t);
+// geometry helpers
+function seg(g,a,b,r,m){const d=b.clone().sub(a);const L=d.length();if(L<1e-3)return;const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,L,8),m);
+ c.position.copy(a).add(b).multiplyScalar(.5);c.quaternion.setFromUnitVectors(V3(0,1,0),d.normalize());c.castShadow=true;g.add(c);}
+function path(g,pts,r,m){for(let i=1;i<pts.length;i++)seg(g,pts[i-1],pts[i],r,m);for(let i=1;i<pts.length-1;i++){const s=new THREE.Mesh(new THREE.SphereGeometry(r*1.15,8,6),m);s.position.copy(pts[i]);g.add(s);}}
+function bx(g,w,h,d,m,x,y,z,ry=0){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.rotation.y=ry;o.castShadow=o.receiveShadow=true;g.add(o);return o;}
+const LP=(a,b,y)=>[V3(a.x,y,a.z),V3(b.x,y,a.z),V3(b.x,y,b.z)];
+// ---------- electrical first fix ----------
+const elecRun=new THREE.Group(),elecBox=new THREE.Group(),elecFin=new THREE.Group();[elecRun,elecBox,elecFin].forEach(g=>root.add(g));
+const CEIL=2.74;let nSock=0,nSw=0,nLight=0;
+const hall=ROOMS.find(r=>/الطرقة/.test(r.t))||ROOMS[0];
+const boardP=(()=>{const h=hall.hits.filter(Boolean).sort((a,b)=>a.d-b.d)[0];const p=h?h.p:V3(hall.c[0],0,hall.c[1]);const dir=V3(hall.c[0]-p.x,0,hall.c[1]-p.z).normalize();return {p:p.clone().addScaledVector(dir,.06),dir};})();
+{const g=elecBox;const b=bx(g,.42,.55,.1,SM.board,boardP.p.x,1.65,boardP.p.z,Math.atan2(boardP.dir.x,boardP.dir.z));
+ bx(elecFin,.44,.57,.11,SM.plate,boardP.p.x,1.65,boardP.p.z,Math.atan2(boardP.dir.x,boardP.dir.z));}
+const ePts=[];
+for(const R of ROOMS){const cxr=(R.x0+R.x1)/2,czr=(R.z0+R.z1)/2;const L=V3(cxr,CEIL,czr);nLight++;
+ bx(elecBox,.12,.03,.12,SM.ebox,L.x,CEIL,L.z);
+ R.hits.forEach((h,i)=>{if(!h||h.glass||h.d<.35)return;const [dx,dz]=DIRS[i];const p=h.p.clone().add(V3(-dx*.03,0,-dz*.03));const ry=Math.atan2(-dx,-dz);
+  const sw=i===0&&!isBath(R.t)||(isBath(R.t)&&i===1);const y=sw?1.1:(isWet(R.t)?1.1:.3);
+  if(sw)nSw++;else nSock++;ePts.push({p,y,ry,sw});
+  bx(elecBox,.08,.08,.05,SM.ebox,p.x,y,p.z,ry);
+  path(elecRun,[V3(p.x,y,p.z),V3(p.x,CEIL,p.z),V3(L.x,CEIL,p.z),V3(L.x,CEIL,L.z)],.012,SM.conduit);
+  const pl=bx(elecFin,sw?.09:.086,.086,.012,SM.plate,p.x+dx*.0,y,p.z,ry);});
+ // home run to the board
+ path(elecRun,[V3(L.x,CEIL-.03,L.z),V3(boardP.p.x,CEIL-.03,L.z),V3(boardP.p.x,CEIL-.03,boardP.p.z),V3(boardP.p.x,1.95,boardP.p.z)],.016,SM.conduit);
+ // finished: ceiling spots
+ for(const [ox,oz] of [[-.25,-.25],[.25,.25],[.25,-.25],[-.25,.25]].map(([a,b])=>[a*(R.x1-R.x0),b*(R.z1-R.z0)])){const s=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.02,16),lampM);s.position.set(cxr+ox,2.78,czr+oz);elecFin.add(s);}}
+// ---------- plumbing first fix ----------
+const plRun=new THREE.Group(),plStub=new THREE.Group();[plRun,plStub].forEach(g=>root.add(g));
+const WET={wc:{cold:1,hot:0,dr:.05},basin:{cold:1,hot:1,dr:.025},shower:{cold:1,hot:1,dr:.025},washer:{cold:1,hot:0,dr:.025},kbase:{cold:1,hot:1,dr:.025}};
+const BACK={N:[0,-1],S:[0,1],W:[-1,0],E:[1,0]};let nPl=0;const fixtures=[];
+for(const it of S.items){const w=WET[it.t];if(!w)continue;if(it.t==='kbase'&&!it.sink)continue;const [x0,z0,x1,z1]=it.r;const [bxd,bzd]=BACK[it.b]||[0,-1];
+ const c=V3((x0+x1)/2,0,(z0+z1)/2);const half=bxd?Math.abs(x1-x0)/2:Math.abs(z1-z0)/2;const p=c.clone().add(V3(bxd*(half-.04),0,bzd*(half-.04)));
+ const room=ROOMS.filter(r=>isWet(r.t)).sort((a,b)=>Math.hypot(a.c[0]-p.x,a.c[1]-p.z)-Math.hypot(b.c[0]-p.x,b.c[1]-p.z))[0];fixtures.push({it,p,w,room,side:V3(-bzd,0,bxd)});}
+const byRoom=new Map();fixtures.forEach(f=>{if(!byRoom.has(f.room))byRoom.set(f.room,[]);byRoom.get(f.room).push(f);});
+for(const [R,fs] of byRoom){const f0=fs[0];const man=f0.p.clone().addScaledVector(f0.side,.45);
+ // valves (المحابس)
+ bx(plStub,.3,.18,.04,SM.valve,man.x,1.05,man.z,Math.atan2(f0.side.x,f0.side.z)+Math.PI/2);
+ path(plRun,[V3(man.x,2.6,man.z),V3(man.x,1.05,man.z)],.016,SM.cold);path(plRun,[V3(man.x+.06*f0.side.z,2.6,man.z+.06*f0.side.x),V3(man.x+.06*f0.side.z,1.05,man.z+.06*f0.side.x)],.016,SM.hot);
+ const drn=V3((R.x0+R.x1)/2,0,(R.z0+R.z1)/2);
+ const fd=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.02,20),SM.valve);fd.position.set(drn.x,.012,drn.z);plStub.add(fd);nPl++;
+ for(const f of fs){const p=f.p,o=f.side;
+  if(f.w.cold){const a=p.clone().addScaledVector(o,-.07);path(plRun,LP(man,a,.32).concat([V3(a.x,.55,a.z)]),.017,SM.cold);seg(plStub,V3(a.x,.5,a.z),V3(a.x,.6,a.z),.014,SM.cold);nPl++;}
+  if(f.w.hot){const a=p.clone().addScaledVector(o,.07);const m2=man.clone().addScaledVector(V3(o.z,0,o.x),.06);path(plRun,LP(m2,a,.25).concat([V3(a.x,.55,a.z)]),.017,SM.hot);seg(plStub,V3(a.x,.5,a.z),V3(a.x,.6,a.z),.014,SM.hot);nPl++;}
+  const d=p.clone().add(V3(0,0,0));path(plRun,LP(d,drn,.05),f.w.dr*.8,SM.drain);seg(plStub,V3(d.x,0,d.z),V3(d.x,.12,d.z),f.w.dr,SM.drain);nPl++;}}
+// AC drain lines in rooms with windows
+for(const R of ROOMS){if(isWet(R.t)||/الطرقة/.test(R.t))continue;const h=R.hits.find(h=>h&&!h.glass&&h.d>.35);if(!h)continue;const i=R.hits.indexOf(h);const [dx,dz]=DIRS[i];const p=h.p.clone().add(V3(-dx*.03+(dz?.5:0),0,-dz*.03+(dx?.5:0)));
+ path(plRun,[V3(p.x,2.45,p.z),V3(p.x,.05,p.z)],.009,SM.acd);}
+// ---------- wet-room wall tiles (only where there is real wall, so door gaps stay open) ----------
+const tileG=new THREE.Group();root.add(tileG);let tileWall=0,tileFloor=0;
+for(const R of ROOMS){if(!isWet(R.t))continue;tileFloor+=(R.x1-R.x0)*(R.z1-R.z0);if(!isBath(R.t))continue;
+ const sides=[{a:V3(R.x1,0,R.z0),b:V3(R.x1,0,R.z1),n:[1,0]},{a:V3(R.x0,0,R.z0),b:V3(R.x0,0,R.z1),n:[-1,0]},{a:V3(R.x0,0,R.z1),b:V3(R.x1,0,R.z1),n:[0,1]},{a:V3(R.x0,0,R.z0),b:V3(R.x1,0,R.z0),n:[0,-1]}];
+ for(const s of sides){const L=s.a.distanceTo(s.b);const N=Math.max(1,Math.round(L/.1));let run=null;const flush=(t1)=>{if(run===null)return;const t0=run,len=(t1-t0)*L;if(len>.12){const pa=s.a.clone().lerp(s.b,(t0+t1)/2);
+    const pm=new THREE.Mesh(new THREE.PlaneGeometry(len,2.4),SM.wtile);pm.position.set(pa.x-s.n[0]*.012,1.2,pa.z-s.n[1]*.012);pm.rotation.y=Math.atan2(-s.n[0],-s.n[1]);
+    const uv=pm.geometry.attributes.uv;for(let k=0;k<uv.count;k++)uv.setXY(k,uv.getX(k)*len,uv.getY(k)*2.4);pm.receiveShadow=true;tileG.add(pm);tileWall+=len*2.4;}run=null;};
+  for(let k=0;k<N;k++){const t=(k+.5)/N;const q=s.a.clone().lerp(s.b,t);const h=castL(q.x-s.n[0]*.25,1.0,q.z-s.n[1]*.25,s.n[0],s.n[1],.45);const wall=h&&!h.glass;
+   if(wall&&run===null)run=k/N;if(!wall&&run!==null)flush(k/N);}flush(1);}}
+clipAll(tileG);[elecRun,elecBox,elecFin,plRun,plStub].forEach(clipAll);
+// ---------- windows: aluminium frames ----------
+const winG=new THREE.Group();root.add(winG);let winArea=0;
+for(const g of glassMeshes){const p=g.geometry.parameters,c=g.position;const along=p.width>=p.depth?'x':'z';const L=along==='x'?p.width:p.depth,T=Math.min(p.width,p.depth)*.6,Hh=p.height,f=.05;winArea+=L*Hh;
+ const ry=along==='x'?0:Math.PI/2;const ax=along==='x'?V3(1,0,0):V3(0,0,1);const P=(u,y)=>c.clone().addScaledVector(ax,u).setY(y);
+ for(const [u,y,w,h] of [[0,c.y+Hh/2-f/2,L,f],[0,c.y-Hh/2+f/2,L,f],[-L/2+f/2,c.y,f,Hh],[L/2-f/2,c.y,f,Hh],[0,c.y,f*.7,Hh]]){const q=P(u,y);bx(winG,w,h,T,SM.frame,q.x,q.y,q.z,ry);}}
+clipAll(winG);
+// ---------- quantities ----------
+const polyA=pl=>{let a=0;for(let i=0;i<pl.length;i++){const [x0,z0]=pl[i],[x1,z1]=pl[(i+1)%pl.length];a+=x0*z1-x1*z0;}return Math.abs(a)/2;};
+const polyP=pl=>{let p=0;for(let i=0;i<pl.length;i++){const [x0,z0]=pl[i],[x1,z1]=pl[(i+1)%pl.length];p+=Math.hypot(x1-x0,z1-z0);}return p;};
+const floorA=polyA(S.floor),outerP=polyP(S.floor);let roomP=0,roomA=0;ROOMS.forEach(R=>{roomP+=2*((R.x1-R.x0)+(R.z1-R.z0));roomA+=(R.x1-R.x0)*(R.z1-R.z0);});
+const Q={brickA:(roomP+outerP)/2*H,brickV:(roomP+outerP)/2*H*.2,plaster:roomP*H+outerP*H,paint:roomP*H-tileWall+floorA,elec:nSock+nSw+nLight,sock:nSock,sw:nSw,light:nLight,
+ plumb:nPl,baths:ROOMS.filter(r=>isBath(r.t)).length,wetFloor:tileFloor,wetWall:tileWall,dryFloor:Math.max(0,floorA-tileFloor),wins:glassMeshes.length,winA:winArea,doors:ROOMS.length-1,
+ furn:S.items.filter(i=>!['wc','basin','shower','washer','kbase','kupper','tall'].includes(i.t)).length+12,floorA};
+window.__dbg={ROOMS,Q,fixtures};const r1=v=>Math.round(v*10)/10;
+// ---------- stage definitions (content from the office's own notes) ----------
+const STAGES=[
+ {ic:'🧱',t:'المباني (الطوب الأحمر)',d:'دي الشقة وهي لسه طوب أحمر: الحيطان متبنية والأرضية خرسانة، ومفيش أي تشطيب. من هنا بنبدأ معاك.',
+  L:[['الماتريال',['الطوب','الأسمنت','الرمل','العتب فوق الأبواب والشبابيك','المياه']],['طرق الاستلام',['الميزان: استقامة ورأسية الحيطة','المتر الليزر: المقاسات والزوايا']]],
+  q:[['مباني الحيطان (تقريبي)','م²','brickA']]},
+ {ic:'⚡',t:'تأسيس الكهرباء',d:'بنرسم مسارات الكهرباء في الحيطة والسقف قبل المحارة: كل بريزة ومفتاح ونقطة نور ليها مكان ومسار لحد اللوحة.',
+  L:[['التأسيس',['المسارات','الخراطيم','السلك','العلب','لوحة الكهرباء']]],
+  legend:[['#f28a1d','خراطيم ومسارات'],['#2d5fa8','علب'],['#9aa1a8','لوحة الكهرباء']],
+  q:[['نقط بريزة','نقطة','sock'],['نقط مفاتيح','نقطة','sw'],['نقط إضاءة','نقطة','light']]},
+ {ic:'🚰',t:'تأسيس السباكة',d:'مواسير التغذية (سخن وبارد) والصرف لكل حمام والمطبخ، والمحابس، وصرف التكييف، قبل ما الحيطة تتقفل.',
+  L:[['التأسيس',['مسارات المواسير','المحابس','الأكواع والتيهات (T)','ماكينة اللحام','أنواع المواسير وأقطارها','البيبة','خزانات المياه أعلى السطح','صرف التكييف']]],
+  legend:[['#2f7de1','مياه باردة'],['#d9412b','مياه سخنة'],['#8c9196','صرف'],['#f4f4f2','صرف تكييف']],
+  q:[['نقط سباكة','نقطة','plumb']]},
+ {ic:'🧰',t:'المحارة',d:'بنقفل على التأسيس ونسوّي الحيطان: بؤج وأوتار وطرطشة وبطانة لحد ما الحيطة تبقى مستوية وجاهزة للتشطيب.',
+  L:[['طريقة العمل والاستلام',['الدراع (القدة) على الأوتار','تأكيس وتربيع الزوايا']],['الماتريال',['الأسمنت','الرمل','التشوين','المياه','مواد كيماوية (إضافات)']]],
+  q:[['محارة حيطان (جوه + الواجهة، تقريبي)','م²','plaster']]},
+ {ic:'🔲',t:'السيراميك والأرضيات',d:'أرضيات الشقة، وحيطان وأرضيات الحمامات والمطبخ سيراميك أو بورسلين حسب اختيارك.',
+  L:[['السيراميك',['الماتريال','أنواع السيراميك (سيراميك / بورسلين)','فئات السيراميك (فرز أول / فرز تاني)','حوائط وأرضيات','الإيبوكسي']]],
+  q:[['أرضيات الشقة','م²','dryFloor'],['أرضيات حمامات ومطبخ','م²','wetFloor'],['حوائط الحمامات','م²','wetWall']]},
+ {ic:'🪟',t:'الأبواب والشبابيك',d:'تركيب الشبابيك والأبواب.',
+  L:[['الأنواع',['خشب','ألوميتال','حديد','مصفّح']],['قبل التركيب',['المقاسات','الأشكال']]],
+  q:[['شبابيك','م²','winA'],['أبواب داخلية','باب','doors']]},
+ {ic:'🎨',t:'الدهانات',d:'معجون وصنفرة وطبقات الدهان لحد اللون النهائي اللي اخترته.',
+  L:[['الدهانات',['الماتريال','المعجون','الإكسسوارات اللي بتتعمل بيها الطبقات (سكينة، رولة، بخاخ، صنفرة)']]],
+  q:[['دهانات حيطان وأسقف','م²','paint']]},
+ {ic:'🚿',t:'التركيبات (كهرباء وسباكة ومطبخ)',d:'تشطيب الكهرباء والسباكة: المفاتيح والإضاءة، والأطقم الصحية، والمطبخ والدواليب.',
+  L:[['كهرباء',['المفاتيح','البرايز','الأباليك','السماعات','النجف','الأوامر الصوتية (سمارت هوم)','السبوتات (صغير / كبير)']],['سباكة',['البانيو','القاعدة','الإكسسوارات','الخلاطات','الحوض (المقاسات تفرق)','كابينة الشاور']]],
+  q:[['أطقم حمامات','حمام','baths'],['تركيب مفاتيح وبرايز','نقطة','elec']]},
+ {ic:'🛋',t:'الفرش',d:'ودي شقتك متفرشة بالشكل النهائي.',L:[],q:[['قطع فرش (تقريبي)','قطعة','furn']]}];
+// ---------- what is visible at each stage ----------
+const KIT=['kbase','kupper','tall'],SAN=['wc','basin','shower','washer'];
+const itemGroups=root.children.filter(o=>o.userData&&o.userData.kind==='item');
+let stage=STG_FINAL,stgAnim=[];const finFloor={m:fl.material};
+function want(o){const t=o.userData.t;if(SAN.includes(t)||KIT.includes(t)||t==='ward')return stage>=7;return stage>=8;}
+function grow(o,delay=0){if(o.visible)return;o.visible=true;o.scale.y=.001;stgAnim.push({o,t:-delay,d:.55});}
+function vis(o,v,anim,delay){if(v&&!o.visible&&anim)grow(o,delay);else{o.visible=v;if(v)o.scale.y=1;}}
+function setCut(v){cut=v;$('cut').classList.toggle('on',v);if(mode!=='walk')cutPlane.constant=v?CUT:100;}
+function setStage(i,anim=true){i=Math.max(0,Math.min(STG_FINAL,i));stage=i;stgAnim=[];if(document.body.classList.contains('stg'))setCut(i>1);
+ const wm=i<3?SM.brick:i<6?SM.plaster:C.wall;wallMeshes.forEach(m=>m.material=wm);
+ if(fl.material!==SM.slab)finFloor.m=fl.material;fl.material=i<4?SM.slab:finFloor.m;
+ glassMeshes.forEach(m=>m.visible=i>=5);vis(winG,i>=5,anim);
+ vis(elecRun,i>=1&&i<3,anim);vis(elecBox,i>=1&&i<7,anim);vis(elecFin,i>=7,anim);
+ vis(plRun,i===2,anim);vis(plStub,i>=2&&i<7,anim);vis(tileG,i>=4,anim);
+ let k=0;itemGroups.forEach(o=>{const v=want(o);vis(o,v,anim,v&&!o.visible?(k++)*.03:0);});
+ if(b2Root)b2Root.visible=i>=8;tvG.visible=i>=8;
+ renderStage();}
+function stageStep(dt){if(b2Root&&b2Root.visible!==(stage>=8))b2Root.visible=stage>=8;
+ if(!stgAnim.length)return;stgAnim=stgAnim.filter(a=>{a.t+=dt;const k=Math.max(0,Math.min(1,a.t/a.d));a.o.scale.y=Math.max(.001,1-Math.pow(1-k,3));return k<1;});}
+// ---------- prices (saved on this device) ----------
+let PR={};try{PR=JSON.parse(localStorage.getItem('nexus_prices')||'{}');}catch(e){}
+let QO={};try{QO=JSON.parse(localStorage.getItem('nexus_qty')||'{}');}catch(e){}
+const qv=k=>QO[k]!=null&&QO[k]!==''?+QO[k]:r1(Q[k]);
+const fmt=v=>Math.round(v).toLocaleString('ar-EG');
+function stCost(i){return STAGES[i].q.reduce((s,[,,k])=>s+(+PR[k]||0)*qv(k),0);}
+function renderStage(){const s=STAGES[stage];
+ $('schips').innerHTML=STAGES.map((x,i)=>'<button data-i="'+i+'" class="'+(i===stage?'on':i<stage?'done':'')+'"><span>'+x.ic+'</span>'+(i+1)+'. '+x.t+'</button>').join('');
+ const c=$('schips').children[stage];if(c)c.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});
+ let h='<div class="stt">'+s.ic+' المرحلة '+(stage+1)+' من '+STAGES.length+': '+s.t+'</div><div class="std">'+s.d+'</div>';
+ if(s.legend)h+='<div class="leg">'+s.legend.map(([c,t])=>'<span><i style="background:'+c+'"></i>'+t+'</span>').join('')+'</div>';
+ s.L.forEach(([t,l])=>{h+='<h4>'+t+'</h4><ul>'+l.map(x=>'<li>'+x+'</li>').join('')+'</ul>';});
+ h+='<h4>الكميات والتكلفة <small>(الكميات محسوبة من الرسمة وتقدر تعدّلها)</small></h4><table class="qt"><tr><th>البند</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr>';
+ s.q.forEach(([t,u,k])=>{const tot=(+PR[k]||0)*qv(k);h+='<tr><td>'+t+'</td><td><input data-q="'+k+'" type="number" inputmode="decimal" value="'+qv(k)+'"> '+u+'</td><td><input data-p="'+k+'" type="number" inputmode="decimal" placeholder="جنيه" value="'+(PR[k]??'')+'"></td><td>'+(tot?fmt(tot):'—')+'</td></tr>';});
+ h+='</table>';let upTo=0,all=0;STAGES.forEach((_,i)=>{const c=stCost(i);all+=c;if(i<=stage)upTo+=c;});
+ h+='<div class="tot"><span>تكلفة المرحلة: <b>'+(stCost(stage)?fmt(stCost(stage))+' ج':'—')+'</b></span><span>لحد هنا: <b>'+(upTo?fmt(upTo)+' ج':'—')+'</b></span><span>الشقة كلها: <b>'+(all?fmt(all)+' ج':'—')+'</b></span></div>';
+ h+='<div class="sw" style="margin-top:8px"><button id="sprev">→ اللي قبلها</button><button id="snext">اللي بعدها ←</button></div>';
+ $('sbody').innerHTML=h;$('sprev').disabled=stage===0;$('snext').disabled=stage===STG_FINAL;}
+$('sbody').addEventListener('change',e=>{const t=e.target;if(t.dataset.p){PR[t.dataset.p]=t.value;localStorage.setItem('nexus_prices',JSON.stringify(PR));}
+ if(t.dataset.q){QO[t.dataset.q]=t.value;localStorage.setItem('nexus_qty',JSON.stringify(QO));}renderStage();});
+$('sbody').addEventListener('click',e=>{if(e.target.id==='sprev')goStage(stage-1);if(e.target.id==='snext')goStage(stage+1);});
+$('schips').onclick=e=>{const b=e.target.closest('button');if(b)goStage(+b.dataset.i);};
+let sPlay=null;
+function goStage(i){if(touring)stopTour();if(mode==='mat')setMode('orbit');setStage(i);}
+function stagesOn(on){document.body.classList.toggle('stg',on);$('stg').classList.toggle('on',on);$('sbar').style.display=on?'flex':'none';$('spanel').style.display=on?'block':'none';
+ if(!on){stopPlay();setStage(STG_FINAL,false);setCut(true);}else{if(mode==='mat')setMode('orbit');if(touring)stopTour();setStage(0);}viewOff();}
+function stopPlay(){clearInterval(sPlay);sPlay=null;$('splay').textContent='▶ اعرض كل المراحل';}
+$('stg').onclick=()=>stagesOn(!document.body.classList.contains('stg'));
+$('splay').onclick=()=>{if(sPlay)return stopPlay();setStage(0);$('splay').textContent='⏸ وقف';sPlay=setInterval(()=>{if(stage>=STG_FINAL)return stopPlay();setStage(stage+1);},6000);};
+setupPanel('spanel','مراحل التشطيب');
+setStage(STG_FINAL,false);
+
+function visDeep(o){while(o){if(!o.visible)return false;o=o.parent;}return true;}
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);viewOff();});
-renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05);tourStep(dt);dayNight(dt);if(mode==='walk')walkStep(dt);else controls.update();renderer.render(scene,camera);});
+renderer.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05);tourStep(dt);dayNight(dt);stageStep(dt);if(mode==='walk')walkStep(dt);else controls.update();renderer.render(scene,camera);});
 </script>
 </body>
 </html>
