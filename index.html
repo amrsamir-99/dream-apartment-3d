@@ -1372,16 +1372,16 @@ async function narrStart(record){if(NV.on)return narrStop();if(NV.voice||NV.mus)
  if(NV.mus&&NV.ac&&NV.mbuf[NV.mus]){const g=NV.ac.createGain();g.gain.value=0;g.gain.setTargetAtTime(MUSV,NV.ac.currentTime,.6);g.connect(NV.ac.destination);if(NV.dest)g.connect(NV.dest);const m=NV.ac.createBufferSource();m.buffer=NV.mbuf[NV.mus];m.loop=true;m.connect(g);m.start();NV.msrc=m;NV.mg=g;}
  narrStage(0);if(PRES.on)presUI();}
 const MUSV=1,MUSD=.3;
-function narrStop(){if(!NV.on)return;NV.on=false;if(NV.mg){const g=NV.mg,m=NV.msrc,t=NV.ac.currentTime;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.15);setTimeout(()=>{try{m.stop();}catch(e){}g.disconnect();},900);NV.mg=null;NV.msrc=null;}if(NV.src){try{NV.src.stop();}catch(e){}NV.src=null;}if(NV.rec){const r=NV.rec;NV.rec=null;setTimeout(()=>{try{r.stop();}catch(e){}},800);}NV.dest=null;NV.comp=null;
+function narrStop(){if(!NV.on)return;NV.on=false;if(NV.tour){NV.tour=false;cap.style.visibility='';controls.enabled=true;}if(NV.mg){const g=NV.mg,m=NV.msrc,t=NV.ac.currentTime;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.15);setTimeout(()=>{try{m.stop();}catch(e){}g.disconnect();},900);NV.mg=null;NV.msrc=null;}if(NV.src){try{NV.src.stop();}catch(e){}NV.src=null;}if(NV.rec){const r=NV.rec;NV.rec=null;setTimeout(()=>{try{r.stop();}catch(e){}},800);}NV.dest=null;NV.comp=null;
  NCAP.style.display='none';controls.enabled=true;document.body.classList.remove('clean');viewOff();setStage(STG_FINAL,false);setCut(true);if(PRES.on)presUI();}
-function narrStep(dt){if(!NV.on)return;NV.t+=dt;const off=camera.position.clone().sub(controls.target);off.applyAxisAngle(V3(0,1,0),dt*.07);camera.position.copy(controls.target).add(off);camera.lookAt(controls.target);
- if(NV.t>=NV.dur){if(NV.i>=STAGES.length-1){if(NV.t>=NV.dur+1.5)narrStop();}else narrStage(NV.i+1);}}
+function narrStep(dt){if(!NV.on)return;NV.t+=dt;if(NV.tour){lifeStep(dt);return;}const off=camera.position.clone().sub(controls.target);off.applyAxisAngle(V3(0,1,0),dt*.07);camera.position.copy(controls.target).add(off);camera.lookAt(controls.target);
+ if(NV.t>=NV.dur){if(NV.i>=STAGES.length-1){if(NV.t>=NV.dur+1.2)lifeStart();}else narrStage(NV.i+1);}}
 function wrapAr(cx,t,maxW){const w=t.split(' ');const L=[];let cur='';w.forEach(x=>{const tr=cur?cur+' '+x:x;if(cx.measureText(tr).width>maxW&&cur){L.push(cur);cur=x;}else cur=tr;});if(cur)L.push(cur);return L;}
 function postRender(){if(!NV.on||!NV.comp)return;const c=NV.comp,cx=NV.cx,W2=c.width,H2=c.height;if(c.width!==renderer.domElement.width){c.width=renderer.domElement.width;c.height=renderer.domElement.height;}
  cx.drawImage(renderer.domElement,0,0,W2,H2);const k=W2/1280;cx.direction='rtl';cx.textAlign='right';
- const fs1=Math.round(34*k),fs2=Math.round(28*k),pad=24*k;cx.font='700 '+fs2+'px system-ui,Tahoma,sans-serif';const lines=wrapAr(cx,NARR[NV.i]||'',W2-2*pad-40*k);const bh=pad*2+fs1*1.3+lines.length*fs2*1.45;
+ const fs1=Math.round(34*k),fs2=Math.round(28*k),pad=24*k;cx.font='700 '+fs2+'px system-ui,Tahoma,sans-serif';const lines=wrapAr(cx,(NV.tour?NV.tx:NARR[NV.i])||'',W2-2*pad-40*k);const bh=pad*2+fs1*1.3+lines.length*fs2*1.45;
  const a=Math.min(1,NV.t/.5);cx.globalAlpha=a;cx.fillStyle='rgba(15,20,36,.82)';cx.fillRect(0,H2-bh,W2,bh);cx.fillStyle='#c8a24a';cx.fillRect(0,H2-bh,W2,5*k);
- cx.fillStyle='#c8a24a';cx.font='800 '+fs1+'px system-ui,Tahoma,sans-serif';cx.fillText(narrTitle(NV.i),W2-pad,H2-bh+pad+fs1);
+ cx.fillStyle='#c8a24a';cx.font='800 '+fs1+'px system-ui,Tahoma,sans-serif';cx.fillText(NV.tour?NV.tt:narrTitle(NV.i),W2-pad,H2-bh+pad+fs1);
  cx.fillStyle='#fff';cx.font='600 '+fs2+'px system-ui,Tahoma,sans-serif';lines.forEach((l,j)=>cx.fillText(l,W2-pad,H2-bh+pad+fs1*1.3+fs2*1.25+j*fs2*1.45));
  cx.globalAlpha=1;cx.textAlign='left';cx.direction='ltr';cx.font='700 '+Math.round(26*k)+'px system-ui,sans-serif';cx.fillStyle='rgba(15,20,36,.75)';cx.fillText(BRAND.name,pad+2,pad+26*k+2);cx.fillStyle='#fff';cx.fillText(BRAND.name,pad,pad+26*k);}
 
@@ -1428,6 +1428,53 @@ CTX.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
  if(k==='pen'){const w=s.w;EDIT.sel=null;selG.clear();handleG.clear();$('eprops').innerHTML='';EDIT.tool='pen';edUI();EDIT.penFor=w;showInfo('ارسم بإيدك الشكل الجديد للحيطة دي (اسحب من أولها لآخرها)',0);CTX.style.display='none';return;}
  if(k.startsWith('ot:')){const sel=$('eprops').querySelector('select[data-e="otype"]');if(sel){sel.value=k.slice(3);sel.dispatchEvent(new Event('change',{bubbles:true}));}return;}
  const t=$('eprops').querySelector('[data-e="'+k+'"]');if(t)t.click();});
+
+// ---------- family life: looping routines after arrival + computer in bedroom 2 ----------
+const LW=(x,z)=>({k:'walk',b:[x,z]}),LT=f=>({k:'turn',to:FACE[f],dur:.45}),LS=(h,o)=>Object.assign({k:'sit',h,dur:.7},o||{}),LU=()=>({k:'stand',dur:.8}),
+ LA=(d,o)=>Object.assign({k:'cook',dur:d},o||{}),LWT=d=>({k:'wait',dur:d});
+const LIFE={
+ mother:()=>[LW(1.65,7.7),LW(1.54,8.3),LT('S'),LA(2.6,{cap:'الأم بتجيب حاجة من التلاجة'}),LW(1.5,7.6),LW(1.15,7.3),LT('W'),LA(3,{cap:'الأم عند الحوض'}),LW(1.737,6.95),LT('N'),LA(7,{cap:'الأم رجعت تطبخ'})],
+ father:()=>[LWT(9),LU(),LW(2.05,1.823),LW(2.872,1.823),LW(2.911,3.483),LW(3.342,5.752),LW(3.303,7.9),LW(2.95,8.3),LW(2.35,8.3),LT('W'),LA(3,{cap:'الأب دخل المطبخ يشرب'}),
+  LW(2.95,8.3),LW(3.303,7.9),LW(3.342,5.752),LW(2.911,3.483),LW(2.872,1.823),LW(2.05,1.823),LW(2.05,1.37),LT('S'),LS(.45,{tv:true,cap:'الأب رجع يكمل الماتش'})],
+ boy1:()=>[LWT(10),LU(),LW(1.424,5.22),LW(3.068,5.204),LW(2.911,3.483),LW(2.95,2.47),LW(3.3,2.47),LT('W'),LS(.45,{cap:'الابن قعد جنب أبوه يتفرج'}),LWT(10),LU(),
+  LW(2.95,2.47),LW(2.911,3.483),LW(3.068,5.204),LW(1.424,5.22),LW(1.424,4.782),LT('N'),LS(.47,{cap:'رجع للسفرة'})],
+ boy2:()=>[LWT(7),LU(),LW(7.161,13.813),LW(7.161,12.796),LW(5.572,12.639),LW(4.868,11.778),LW(4.79,10.8),LW(5.9,10.8),LW(6.5,10.55),LT('N'),LA(3,{cap:'الولد راح الحمام يغسل إيده'}),
+  LW(5.9,10.8),LW(4.79,10.8),LW(4.868,11.778),LW(5.572,12.639),LW(7.161,12.796),LW(7.161,13.813),LW(6.769,13.813),LT('E'),LS(.5,{cap:'رجع أوضته وقعد على السرير'})],
+ kid3:()=>[LA(7,{cap:'الصغير بيذاكر على المكتب'}),LU(),LW(6.965,12.5),LW(7.36,13.4),LW(7.36,14.0),LT('W'),LS(.47,{cap:'قام قعد على السرير'}),LWT(7),LU(),
+  LW(7.36,13.4),LW(6.965,12.404),LW(6.965,11.95),LT('N'),LS(.47)],
+ girl:()=>[LWT(6),LU(),LW(7.4,8.35),LW(8.0,7.85),LW(8.62,7.85),LT('E'),LS(.45,{pc:true,cap:'البنت قعدت على الكمبيوتر'}),LA(9),LU(),{k:'wait',dur:.01,pc:false},
+  LW(8.0,7.85),LW(7.2,8.5),LW(6.425,8.5),LW(6.425,8.116),LT('S'),LS(.58,{cap:'رجعت قعدت على السرير'})]};
+// computer on the desk in bedroom 2 (replaces the laptop)
+let PC=null;function ensurePC(){if(PC||typeof b2Root==='undefined'||!b2Root)return;const g=new THREE.Group();const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.5});
+ const bx=(w,h,d,m,x,y,z)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.set(x,y,z);q.castShadow=true;g.add(q);return q;};
+ bx(.04,.34,.58,M('#16181c'),0,.98,0);bx(.03,.2,.04,M('#2a2d33'),.02,.83,0);bx(.16,.015,.2,M('#2a2d33'),.02,.765,0);bx(.14,.015,.42,M('#30333a'),-.3,.765,0);bx(.09,.02,.06,M('#30333a'),-.3,.765,.3);
+ const scr=new THREE.Mesh(new THREE.PlaneGeometry(.54,.3),new THREE.MeshBasicMaterial({color:'#0b0c0e'}));scr.rotation.y=-Math.PI/2;scr.position.set(-.022,.98,0);g.add(scr);
+ g.position.set(9.33-S.b2.x,0,7.85-S.b2.z);b2Root.add(g);b2Root.traverse(o=>{if(o.name==='laptop')o.visible=false;});clipAll(g);PC={g,scr};}
+const pcC=document.createElement('canvas');pcC.width=256;pcC.height=144;const pcX=pcC.getContext('2d');const pcT=new THREE.CanvasTexture(pcC);pcT.colorSpace=THREE.SRGBColorSpace;let pcOn=false,pcTm=0;
+function setPC(on){ensurePC();pcOn=on;if(!PC)return;PC.scr.material.color.set(on?'#ffffff':'#0b0c0e');PC.scr.material.map=on?pcT:null;PC.scr.material.needsUpdate=true;}
+function pcDraw(dt){if(!pcOn)return;pcTm+=dt;pcX.fillStyle='#eef3f8';pcX.fillRect(0,0,256,144);pcX.fillStyle='#2b6cb0';pcX.fillRect(0,0,256,18);
+ for(let i=0;i<6;i++){pcX.fillStyle=i%2?'#c9d3df':'#9fb0c4';pcX.fillRect(14,28+i*17,60+((i*53+Math.floor(pcTm*3))%150),8);}pcX.fillStyle='#e58fb0';pcX.fillRect(196,30,46,46);pcT.needsUpdate=true;}
+setInterval(ensurePC,1500);
+{const _bQ=buildQ;buildQ=function(f){const Q=_bQ(f);Q.pop();const c=Q[Q.length-1];if(c&&c.k==='cook')c.dur=6;if(LIFE[f.n])Q.push({k:'life',dur:0});else Q.push({k:'rest',dur:1e9});return Q;};}
+{const _nx=next;next=function(A){const c0=A.Q[0];if(c0&&c0.k==='walk'&&!c0.a){const g=A.P.grp;c0.a=[g.position.x,g.position.z];c0.dur=Math.max(.15,Math.hypot(c0.b[0]-c0.a[0],c0.b[1]-c0.a[1])/1.1);}
+ if(c0&&c0.k==='life'){A.Q.shift();A.Q.push(...LIFE[A.f.n](),{k:'life',dur:0});return next(A);}
+ _nx(A);const c=A.cur;if(c&&c.pc!==undefined)setPC(c.pc);if(c&&c.k==='stand')c.h0=A.sitK;};}
+{const _st=stepA;stepA=function(A,dt){const c=A.cur;if(c&&c.k==='stand'){A.tt+=dt;const k=Math.min(1,A.tt/c.dur);A.sitK=(1-k*k*(3-2*k))*(c.h0||1);pose(A);if(k>=1){A.sitK=0;next(A);}return;}_st(A,dt);};}
+{const _ts=stopTour;stopTour=function(){setPC(false);_ts();};}
+{const _tst=tourStep;tourStep=function(dt){pcDraw(dt);_tst(dt);};}
+// presentation: after the narrated stages, the family lives in the finished flat
+const LSHOT=[{d:10,t:[3.3,.5,10.6],o:[-3.2,6,4],tt:'🏡 الشقة بعد التسليم',tx:'العيلة داخلة شقتها الجديدة.'},
+ {d:8,t:[2.1,.6,2.2],o:[2.8,4.2,4.4],tt:'🛋 الريسبشن',tx:'الأب قاعد يتفرج على التلفزيون، وكل واحد بياخد مكانه.'},
+ {d:11,t:[7.7,.7,7.9],o:[-2.6,4.4,2.8],tt:'💻 أوضة البنت',tx:'البنت في أوضتها، قاعدة على الكمبيوتر وبتتحرك براحتها.'},
+ {d:8,t:[1.7,.8,7.7],o:[3.2,4.6,2.6],tt:'🍳 المطبخ',tx:'الأم في المطبخ، بتطبخ وتروح للتلاجة وترجع.'},
+ {d:11,t:[6.6,.6,12.4],o:[-1.5,5.2,4.4],tt:'🧸 أوضة الأولاد',tx:'الأولاد في أوضتهم: واحد بيذاكر وبيقوم يقعد على السرير، والتاني رايح الحمام.'},
+ {d:8,t:[0,0,0],o:null,tt:'Nexus Innovations',tx:'بيت جاهز تعيش فيه. Nexus Innovations، معاك من الطوب الأحمر لحد التسليم.'}];
+function lifeShot(i){NV.si=i;NV.st=0;const s=LSHOT[i];NV.tt=s.tt;NV.tx=s.tx;NCAP.innerHTML='<b>'+s.tt+'</b><span>'+s.tx+'</span>';NCAP.style.display='block';
+ if(s.o){NV.cT=new THREE.Vector3(s.t[0]-cx,s.t[1],s.t[2]-cz);NV.cP=NV.cT.clone().add(new THREE.Vector3(...s.o));}else{NV.cT=overT.clone();NV.cP=overPos.clone();}}
+function lifeStart(){NV.tour=true;NV.t=0;startTour();controls.enabled=false;userMoved=true;cap.style.visibility='hidden';lifeShot(0);}
+function lifeStep(dt){NV.st+=dt;const s=LSHOT[NV.si];const k=Math.min(1,dt*(NV.si?1.1:.5));camera.position.lerp(NV.cP,k);controls.target.lerp(NV.cT,k);camera.lookAt(controls.target);
+ if(NV.st>=s.d){if(NV.si<LSHOT.length-1)lifeShot(NV.si+1);else narrStop();}}
+window.__dbg.life={lifeStart,lifeStep,get agents(){return agents;},tick:dt=>tourStep(dt),get NV(){return NV;},narrStart,narrStage,setPC,get PC(){return PC;}};
 
 function visDeep(o){while(o){if(!o.visible)return false;o=o.parent;}return true;}
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);viewOff();});
