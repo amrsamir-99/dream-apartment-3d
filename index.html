@@ -99,6 +99,8 @@ body.stg #waf{bottom:128px}body.stg #hint{display:none}
 .pshots{display:flex;flex-wrap:wrap;gap:6px}.pchip{display:inline-flex;border:1px solid #ddd;border-radius:14px;overflow:hidden}.pchip button{border:0;background:#fff;padding:5px 9px;font-size:12px;cursor:pointer}.pchip .x{color:#c0392b;padding:5px 7px;background:#fafafa}
 #uncl{display:none;position:fixed;top:10px;left:10px;z-index:20;border:0;border-radius:50%;width:36px;height:36px;background:#0008;color:#fff;font-size:16px;cursor:pointer}
 body.clean #uncl{display:block}body.clean #ui,body.clean .panel,body.clean #sbar,body.clean #waf,body.clean #hint,body.clean #info,body.clean #cap,body.clean #brand,body.clean nav{display:none!important}
+#ctx{position:fixed;z-index:6;display:none;gap:4px;align-items:center;flex-wrap:wrap;max-width:min(94vw,520px);background:#0f1424f2;color:#fff;border-radius:14px;padding:6px 8px;box-shadow:0 6px 20px #0005;font-size:13px}
+#ctx b{margin-inline-end:4px;color:#c8a24a}#ctx button{border:0;border-radius:10px;padding:7px 10px;background:#262d42;color:#fff;font-size:13px;cursor:pointer}#ctx button:hover{background:#3a4867}#ctx button.x{background:transparent;color:#aab3c8}
 </style>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
 </head>
@@ -978,8 +980,8 @@ $('splay').onclick=()=>{if(sPlay)return stopPlay();setStage(0);$('splay').textCo
 setupPanel('spanel','مراحل التشطيب');
 setStage(STG_FINAL,false);
 // ================= EDIT MODE =================
-const TOOLS=[['sel','👆 اختار وحرّك'],['wall','🧱 ارسم حيطة'],['split','✂️ قسّم حيطة'],['open','⬜ فتحة'],['win','🪟 شباك'],['door','🚪 باب'],['sock','🔌 بريزة'],['sw','🎚 مفتاح'],['light','💡 نور'],['ac','❄️ تكييف'],['c','🚰 مية'],['d','🕳 صرف'],['del','🗑 مسح']];
-const HINT={sel:'دوس على أي حاجة تختارها. الحيطة المختارة: اسحب النقط البرتقالي من الأطراف، أو اسحب الحيطة نفسها',wall:'دوس على أول الحيطة، وبعدين على آخرها (أي زاوية). كمّل دوس علشان ترسم حيطة ورا حيطة (حرف L أو U)، ودوس تاني على آخر نقطة أو ✓ خلاص علشان تقفل',split:'دوس على الحيطة في المكان اللي عاوز تقسمها عنده',open:'دوس على الحيطة مكان الفتحة (فتحة من غير باب، وتقدر تخليها لحد السقف)',win:'دوس على الحيطة اللي هتحط فيها الشباك',door:'دوس على الحيطة اللي هتفتح فيها الباب',
+const TOOLS=[['sel','👆 اختار وحرّك'],['wall','🧱 ارسم حيطة'],['pen','✏️ قلم'],['split','✂️ قسّم حيطة'],['open','⬜ فتحة'],['win','🪟 شباك'],['door','🚪 باب'],['sock','🔌 بريزة'],['sw','🎚 مفتاح'],['light','💡 نور'],['ac','❄️ تكييف'],['c','🚰 مية'],['d','🕳 صرف'],['del','🗑 مسح']];
+const HINT={sel:'دوس على أي حاجة تختارها. الحيطة المختارة: اسحب النقط البرتقالي من الأطراف، أو اسحب الحيطة نفسها',wall:'دوس على أول الحيطة، وبعدين على آخرها (أي زاوية). كمّل دوس علشان ترسم حيطة ورا حيطة (حرف L أو U)، ودوس تاني على آخر نقطة أو ✓ خلاص علشان تقفل',pen:'اسحب صباعك أو الماوس وارسم الحيطة بإيدك زي القلم (خط، حرف L، أو شكل مقفول) وهتتعدل لخطوط مستقيمة. لو بدأت وخلصت على نفس الحيطة، شكل الحيطة نفسها هيتعدل على رسمتك. ولو مختار حيطة ودوست ✏️ عدّلها بالقلم، هتترسم من جديد على رسمتك',split:'دوس على الحيطة في المكان اللي عاوز تقسمها عنده',open:'دوس على الحيطة مكان الفتحة (فتحة من غير باب، وتقدر تخليها لحد السقف)',win:'دوس على الحيطة اللي هتحط فيها الشباك',door:'دوس على الحيطة اللي هتفتح فيها الباب',
  sock:'دوس على الحيطة مكان البريزة',sw:'دوس على الحيطة مكان المفتاح',light:'دوس على الأرض تحت مكان النور',ac:'دوس على الحيطة مكان التكييف',c:'دوس على الحيطة مكان نقطة المية (سخن وبارد)',d:'دوس على الأرض مكان الصرف',del:'دوس على أي حاجة تشيلها'};
 const UNDO=[],REDO=[];const selG=new THREE.Group();scene.add(selG);const handleG=new THREE.Group();root.add(handleG);
 function snapState(){return JSON.stringify({v:2,W,EP,PP,MF,FD,ITM:itemGroups.filter(o=>!o.userData.lib).map(o=>{const u=o.userData,a=[+o.position.x.toFixed(3),+o.position.z.toFixed(3),+o.rotation.y.toFixed(4),u.del?1:0];if(u.w0!=null&&(Math.abs(u.w-u.w0)>.001||Math.abs(u.d-u.d0)>.001||u.cc))a.push(+u.w.toFixed(3),+u.d.toFixed(3),u.cc||'');return a;}),LIB:LIBS.map(s=>({k:s.k,x:+(+s.x).toFixed(3),z:+(+s.z).toFixed(3),ry:+(+s.ry||0).toFixed(4),w:s.w,d:s.d,c:s.c,p:s.p}))});}
@@ -1311,7 +1313,7 @@ let fly=null;function flyTo(s,d=1.2){if(mode==='walk')setMode('orbit');if(tourin
 function crP(a,b,c,d,t){const t2=t*t,t3=t2*t;return V3(0,0,0).addScaledVector(b,2).addScaledVector(c.clone().sub(a),t).addScaledVector(a.clone().multiplyScalar(2).sub(b.clone().multiplyScalar(5)).add(c.clone().multiplyScalar(4)).sub(d),t2).addScaledVector(b.clone().multiplyScalar(3).sub(a).sub(c.clone().multiplyScalar(3)).add(d),t3).multiplyScalar(.5);}
 function presPlay(){if(SHOTS.length<2){showInfo('احفظ لقطتين على الأقل علشان الفيلم',2500);return false;}if(mode==='walk')setMode('orbit');if(touring)stopTour();fly=null;PRES.play={t:0};controls.enabled=false;presUI();return true;}
 function presStop(){if(PRES.play){PRES.play=null;controls.enabled=true;}if(PRES.rec){try{PRES.rec.stop();}catch(e){}}presUI&&PRES.on&&presUI();}
-function presStep(dt){if(fly){fly.t+=dt/fly.d;const k=Math.min(1,fly.t),e=k*k*(3-2*k);camera.position.lerpVectors(fly.p0,fly.p1,e);controls.target.lerpVectors(fly.t0,fly.t1,e);camera.lookAt(controls.target);if(k>=1)fly=null;}
+function presStep(dt){if(typeof ctxPos==='function')ctxPos();if(fly){fly.t+=dt/fly.d;const k=Math.min(1,fly.t),e=k*k*(3-2*k);camera.position.lerpVectors(fly.p0,fly.p1,e);controls.target.lerpVectors(fly.t0,fly.t1,e);camera.lookAt(controls.target);if(k>=1)fly=null;}
  if(PRES.play){const n=SHOTS.length,seg=+(PRES.spd||5);PRES.play.t+=dt/seg;let i=Math.floor(PRES.play.t);if(i>=n-1){if(PRES.rec){presStop();return;}PRES.play.t=0;i=0;}const f=PRES.play.t-i,e=f*f*(3-2*f);
   const P=k=>V3(...SHOTS[Math.max(0,Math.min(n-1,k))].p),T=k=>V3(...SHOTS[Math.max(0,Math.min(n-1,k))].t);
   camera.position.copy(crP(P(i-1),P(i),P(i+1),P(i+2),e));controls.target.copy(crP(T(i-1),T(i),T(i+1),T(i+2),e));camera.lookAt(controls.target);}
@@ -1344,6 +1346,46 @@ function libRowsHTML(edit){if(!LIBS.length)return '';const m=new Map();LIBS.forE
 // restore the saved layout now that everything it needs exists
 try{const sv=localStorage.getItem('nexus_layout');if(sv&&sv!==ORIG){restoreState(sv);rebuildAll(false);}}catch(e){console.warn(e);}
 window.__dbg.app={root,wallG,camera,controls,get ROUTES(){return ROUTES;},get W(){return W;},EP,LIBS,Q,setStage,snapState};
+
+// ================= PEN (ارسم بإيدك) + floating edit menu =================
+const penG=new THREE.Group();root.add(penG);let PEN=null;const SMpen=new THREE.MeshBasicMaterial({color:'#e6392f',depthTest:false});
+function penDraw(){penG.clear();const p=PEN.pts;for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],L=a.distanceTo(b);if(L<1e-3)continue;const m=new THREE.Mesh(new THREE.BoxGeometry(L,.02,.07),SMpen);m.position.set((a.x+b.x)/2,CUT+.05,(a.z+b.z)/2);m.rotation.y=Math.atan2(-(b.z-a.z),b.x-a.x);m.renderOrder=14;penG.add(m);}}
+function rdp(P,eps){if(P.length<3)return P.slice();const a=P[0],b=P[P.length-1];let md=0,mi=0;const dx=b.x-a.x,dz=b.z-a.z,L=Math.hypot(dx,dz)||1e-9;
+ for(let i=1;i<P.length-1;i++){const d=Math.abs((P[i].x-a.x)*dz-(P[i].z-a.z)*dx)/L;if(d>md){md=d;mi=i;}}if(md>eps){const l=rdp(P.slice(0,mi+1),eps),r=rdp(P.slice(mi),eps);return l.slice(0,-1).concat(r);}return [a,b];}
+function penShape(raw,excl){let v=rdp(raw,.22);const AS=ASNAP||15;const sv=ASNAP;ASNAP=AS;const out=[magnet(v[0],excl)];
+ for(let i=1;i<v.length;i++){const q=aimPt(out[out.length-1],v[i],excl);if(Math.hypot(q.x-out[out.length-1].x,q.z-out[out.length-1].z)<.15)continue;out.push(q);}ASNAP=sv;
+ if(out.length>2&&Math.hypot(out[0].x-out[out.length-1].x,out[0].z-out[out.length-1].z)<.35)out[out.length-1]={x:out[0].x,z:out[0].z,k:'end'};return out;}
+function chainWalls(pts,t,h){const ws=[];for(let i=1;i<pts.length;i++)ws.push({id:wid++,a:[r3(pts[i-1].x),r3(pts[i-1].z)],b:[r3(pts[i].x),r3(pts[i].z)],t,h,op:[],orig:0,mod:1});return ws;}
+function penApply(raw){let L=0;for(let i=1;i<raw.length;i++)L+=raw[i].distanceTo(raw[i-1]);if(raw.length<2||L<.3)return showInfo('ارسم خط أطول شوية',1800);
+ const tgt=EDIT.penFor&&W.includes(EDIT.penFor)?EDIT.penFor:null;EDIT.penFor=null;
+ if(tgt){// redraw the selected wall along the sketch; walls that met its ends follow the new ends
+  const pts=penShape(raw,[tgt]);if(pts.length<2)return;const s=pts[0],e=pts[pts.length-1];const dA=(p)=>Math.hypot(p.x-tgt.a[0],p.z-tgt.a[1]);const sw=dA(s)>dA(e);
+  commit(()=>{const JA=joinedAt(tgt.a,tgt),JB=joinedAt(tgt.b,tgt);const pa=sw?e:s,pb=sw?s:e;JA.forEach(([q,k])=>{q[k]=[r3(pa.x),r3(pa.z)];q.mod=1;clampOps(q);});JB.forEach(([q,k])=>{q[k]=[r3(pb.x),r3(pb.z)];q.mod=1;clampOps(q);});
+   const i=W.indexOf(tgt);W.splice(i,1,...chainWalls(pts,tgt.t,tgt.h));});
+  EDIT.sel=null;showSel();return showInfo('الحيطة اتعدلت على رسمتك ('+(pts.length-1)+' أجزاء)',3000);}
+ // sketch that starts and ends on the same wall = reshape that part of the wall (e.g. push it out into an L)
+ const s0=raw[0],e0=raw[raw.length-1];const host=W.find(w=>!w.del&&segDist(s0.x,s0.z,w)<w.t/2+.18&&segDist(e0.x,e0.z,w)<w.t/2+.18&&Math.abs(wU(w,s0.x,s0.z)-wU(w,e0.x,e0.z))>.3);
+ if(host){const L0=wLen(host);let u1=Math.max(0,Math.min(L0,sn(wU(host,s0.x,s0.z)))),u2=Math.max(0,Math.min(L0,sn(wU(host,e0.x,e0.z))));const P1=wPt(host,u1),P2=wPt(host,u2);
+  const mid=raw.slice(1,-1);const pts=penShape([V3(P1.x,0,P1.z),...mid,V3(P2.x,0,P2.z)],[host]);pts[0]={x:r3(P1.x),z:r3(P1.z)};pts[pts.length-1]={x:r3(P2.x),z:r3(P2.z)};if(pts.length<2)return;
+  commit(()=>{const lo=Math.min(u1,u2),hi=Math.max(u1,u2);const keep=[];const mk=(a,b)=>{if(b-a<.05)return;const A=wPt(host,a),Bq=wPt(host,b);keep.push(Object.assign(JSON.parse(JSON.stringify(host)),{id:wid++,a:[r3(A.x),r3(A.z)],b:[r3(Bq.x),r3(Bq.z)],op:host.op.filter(o=>o.u-o.w/2>=a-.001&&o.u+o.w/2<=b+.001).map(o=>Object.assign({},o,{u:+(o.u-a).toFixed(3)}))}));};
+   mk(0,lo);mk(hi,L0);const i=W.indexOf(host);W.splice(i,1,...keep,...chainWalls(pts,host.t,host.h));});
+  EDIT.sel=null;showSel();return showInfo('اتعدل شكل الحيطة على رسمتك',3000);}
+ const pts=penShape(raw);if(pts.length<2)return;commit(()=>W.push(...chainWalls(pts,DRAWT,H)));showInfo('اترسمت '+(pts.length-1)+' حيطة على رسمتك',3000);}
+addEventListener('pointerdown',e=>{if(!EDIT.on||EDIT.tool!=='pen'||e.target!==renderer.domElement||e.button>0)return;const f=floorAt(e);if(!f)return;PEN={pts:[f]};controls.enabled=false;edDown=null;e.stopPropagation();e.preventDefault();},true);
+addEventListener('pointermove',e=>{if(!PEN)return;const f=floorAt(e);if(f&&f.distanceTo(PEN.pts[PEN.pts.length-1])>.04){PEN.pts.push(f);penDraw();}});
+addEventListener('pointerup',()=>{if(!PEN)return;const p=PEN;PEN=null;controls.enabled=true;penG.clear();penApply(p.pts);});
+// floating menu next to whatever is selected
+const CTX=document.createElement('div');CTX.id='ctx';document.body.appendChild(CTX);
+const CTXB={wall:[['pen','✏️ عدّلها بالقلم'],['wsplit','✂️ قسّم'],['wcont','➕ كمّل حيطة'],['wrot','⟳ لف'],['wmerge','🔗 دمج'],['wop','⬜ فتحة'],['del','🗑 شيل']],
+ op:[['ot:win','🪟 شباك'],['ot:door','🚪 باب'],['ot:open','⬜ فتحة'],['ofull','⬍ للسقف'],['del','🗑 شيل']],item:[['rot','⟳ لف 90°'],['del','🗑 شيل']],any:[['del','🗑 شيل']]};
+const _showSel=showSel;showSel=function(){_showSel();const s=EDIT.on&&EDIT.sel;if(!s){CTX.style.display='none';return;}const L=CTXB[s.t]||CTXB.any;
+ CTX.innerHTML='<b>'+({wall:'حيطة',op:'فتحة',item:'قطعة'}[s.t]||'نقطة')+'</b>'+L.map(([k,n])=>'<button data-c="'+k+'">'+n+'</button>').join('')+'<button data-c="cancel" class="x">✕</button>';CTX.style.display='flex';ctxPos();};
+function ctxPos(){if(CTX.style.display!=='flex')return;const h=selG.children[0];if(!h||!h.box){CTX.style.display='none';return;}const b=h.box,c=V3((b.min.x+b.max.x)/2,Math.min(b.max.y,CUT),(b.min.z+b.max.z)/2).project(camera);
+ const x=(c.x+1)/2*innerWidth,y=(1-c.y)/2*innerHeight;const w=CTX.offsetWidth,hh=CTX.offsetHeight;CTX.style.left=Math.max(6,Math.min(innerWidth-w-6,x-w/2))+'px';CTX.style.top=Math.max(6,Math.min(innerHeight-hh-70,y-hh-24))+'px';}
+CTX.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.c,s=EDIT.sel;if(!s)return;
+ if(k==='pen'){const w=s.w;EDIT.sel=null;selG.clear();handleG.clear();$('eprops').innerHTML='';EDIT.tool='pen';edUI();EDIT.penFor=w;showInfo('ارسم بإيدك الشكل الجديد للحيطة دي (اسحب من أولها لآخرها)',0);CTX.style.display='none';return;}
+ if(k.startsWith('ot:')){const sel=$('eprops').querySelector('select[data-e="otype"]');if(sel){sel.value=k.slice(3);sel.dispatchEvent(new Event('change',{bubbles:true}));}return;}
+ const t=$('eprops').querySelector('[data-e="'+k+'"]');if(t)t.click();});
 
 function visDeep(o){while(o){if(!o.visible)return false;o=o.parent;}return true;}
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);viewOff();});
